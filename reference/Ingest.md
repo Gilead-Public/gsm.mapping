@@ -42,6 +42,9 @@ core_mappings <- c(
 )
 
 lSourceData <- gsm.core::lSource
+#> Installed gsm.core and gsm.mapping are newer than the snapshot at
+#> /home/runner/work/_temp/testdata.
+#> ℹ Using the snapshot anyway.
 
 lIngestWorkflow <- workr::MakeWorkflowList(
   strNames = core_mappings,
@@ -51,13 +54,13 @@ lRawData <- Ingest(lSourceData, lIngestWorkflow$spec)
 #> ℹ Ingesting data for AE.
 #> [INFO] Creating a new temporary DuckDB connection.
 #> duckdb keeps downloaded extensions and secrets in a temporary directory:
-#> ℹ /tmp/RtmptY8rXl/duckdb
+#> ℹ /tmp/Rtmpr2RNHb/duckdb
 #> This is removed when the R session ends.
 #> • Extensions are re-downloaded each session.
 #> • Secrets are lost.
 #> ℹ Run duckdb(shared_home = TRUE) (or create ~/.duckdb) to keep them (suitable for most users).
 #> ℹ Run duckdb(shared_home = FALSE) to accept the temporary directory (and silence this message).
 #> ℹ See ?duckdb_storage for details and alternatives.
-#> [INFO] SQL Query complete: 3000 rows returned.
+#> [INFO] SQL Query complete: 3005 rows returned.
 #> [INFO] Disconnected from temporary DuckDB connection.
 ```
