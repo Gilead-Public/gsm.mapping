@@ -47,6 +47,14 @@ spec:
       type: integer
     drv_drg_completion:
       type: character
+    drv_days_lapsed_enrl_death:
+      type: integer
+    drv_premature_death_status:
+      type: character
+    drv_treatment_related_death:
+      type: character
+    drv_ae_medra_coded_terms:
+      type: character
     agerep:
       type: integer
     sex:

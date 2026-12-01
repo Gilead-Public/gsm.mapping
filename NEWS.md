@@ -1,6 +1,7 @@
 # gsm.mapping (development version)
 
 - `AE` passes three fatal adverse event fields to `Mapped_AE`: `aeout` (outcome), `aereldrv` (derived relatedness) and `aesdth` (serious: resulted in death) (#135).
+- `SUBJ` passes four premature death fields to `Mapped_SUBJ`: `drv_days_lapsed_enrl_death`, `drv_premature_death_status`, `drv_treatment_related_death` and `drv_ae_medra_coded_terms` (#193, Gilead-BioStats/gsm.roadmap#121).
 
 # gsm.mapping v1.2.0
 
