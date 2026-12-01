@@ -1,5 +1,6 @@
 # gsm.mapping (development version)
 
+- DEMO-ONLY (`demo/cod-e2e`): `ENROLL` passes a simulated screen-failure reason, `sf_reason`, through to `Mapped_ENROLL`. No upstream data product supplies it yet (#179), so it is populated only by gsm.datasim demo data.
 - `Mapped_EXCLUSION` gains `iecat_concat`, the inclusion/exclusion category of each code in `ietestcd_concat` (#188).
 - `AE` passes three fatal adverse event fields to `Mapped_AE`: `aeout` (outcome), `aereldrv` (derived relatedness) and `aesdth` (serious: resulted in death) (#135).
 
