@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">gsm.mapping</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">1.2.0.9000</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">1.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -42,11 +42,16 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="gsmmapping-development-version">gsm.mapping (development version)<a class="anchor" aria-label="anchor" href="#gsmmapping-development-version"></a></h2>
+<h2 class="pkg-version" data-toc-text="1.3.0" id="gsmmapping-v130">gsm.mapping v1.3.0<a class="anchor" aria-label="anchor" href="#gsmmapping-v130"></a></h2>
+<p>This minor release adds the fatal adverse event fields needed for the Premature Deaths report’s Fatal AE Listing.</p>
 <ul><li>
+<code>Mapped_EXCLUSION</code> gains <code>iecat_concat</code>, the inclusion/exclusion category of each code in <code>ietestcd_concat</code> (<a href="https://github.com/Gilead-Public/gsm.mapping/issues/188" class="external-link">#188</a>).</li>
+<li>
 <code>AE</code> passes three fatal adverse event fields to <code>Mapped_AE</code>: <code>aeout</code> (outcome), <code>aereldrv</code> (derived relatedness) and <code>aesdth</code> (serious: resulted in death) (<a href="https://github.com/Gilead-Public/gsm.mapping/issues/135" class="external-link">#135</a>).</li>
 <li>
 <code>SUBJ</code> passes four premature death fields to <code>Mapped_SUBJ</code>: <code>drv_days_lapsed_enrl_death</code>, <code>drv_premature_death_status</code>, <code>drv_treatment_related_death</code> and <code>drv_ae_medra_coded_terms</code> (<a href="https://github.com/Gilead-Public/gsm.mapping/issues/193" class="external-link">#193</a>, Gilead-BioStats/gsm.roadmap#121).</li>
+<li>
+<code>SUBJ</code> passes six upstream study disposition fields to <code>Mapped_SUBJ</code>: <code>drv_study_disposition</code>, <code>drv_last_contact_dt</code>, <code>drv_withdrawn_dt</code>, <code>drv_death_dt</code>, <code>drv_ae_death_dt</code> and <code>rbqm_flags</code> (<a href="https://github.com/Gilead-Public/gsm.mapping/issues/169" class="external-link">#169</a>).</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.2.0" id="gsmmapping-v120">gsm.mapping v1.2.0<a class="anchor" aria-label="anchor" href="#gsmmapping-v120"></a></h2>
