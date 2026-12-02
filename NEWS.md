@@ -2,6 +2,11 @@
 
 - `AE` passes three fatal adverse event fields to `Mapped_AE`: `aeout` (outcome), `aereldrv` (derived relatedness) and `aesdth` (serious: resulted in death) (#135).
 - `SUBJ` passes four premature death fields to `Mapped_SUBJ`: `drv_days_lapsed_enrl_death`, `drv_premature_death_status`, `drv_treatment_related_death` and `drv_ae_medra_coded_terms` (#193, Gilead-BioStats/gsm.roadmap#121).
+- `SUBJ` adds `drv_eligibility_status` ("Eligible" / "Ineligible") to `Mapped_SUBJ`. A participant is Ineligible with an I/E violation or any I/E protocol deviation, the same rule as `Mapped_EXCLUSION`. `SUBJ` now reads the `Raw_IE` and `Raw_PD` domains (#195).
+- `SUBJ` maps a null `drv_treatment_related_death` to "No related fatal AE recorded" (Gilead-BioStats/gsm.roadmap#121 G4).
+- `IPNS` adds `ip_treatment_status`, combining `drv_ip_nonstarter_status` with `drv_drg_completion` into the IP Monitoring report statuses, and its stack order `ip_treatment_status_ord`. `IPNS` now requires `drv_drg_completion` (#196).
+- Added the `SUBJ_ALL` mapping: `Mapped_SUBJ_ALL` is `Mapped_SUBJ` without the enrollment filter, so screened participants stay available (#197).
+- `ENROLL` maps the screen failure reason `sfreas` to `sf_reason` (#179).
 
 # gsm.mapping v1.2.0
 

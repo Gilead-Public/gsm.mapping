@@ -19,6 +19,9 @@ spec:
       type: character
     enroll_dt:
       type: Date
+    sf_reason:
+      type: character
+      source_col: sfreas
 steps:
   - output: Mapped_ENROLL
     name: =

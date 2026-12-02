@@ -63,9 +63,85 @@ spec:
       type: character
     mincreated_dts:
       type: timestamp
+  # Raw_IE and Raw_PD feed drv_eligibility_status; their specs match IE.yaml and PD.yaml.
+  Raw_IE:
+    studyid:
+      type: character
+    subjid:
+      type: character
+    ietestcd:
+      type: character
+    ieorres:
+      type: character
+  Raw_PD:
+    studyid:
+      type: character
+    subjid:
+      type: character
+      source_col: subjectenrollmentnumber
+    dvdecod:
+      type: character
+      source_col: crocategory
 steps:
+  # drv_eligibility_status repeats the Mapped_EXCLUSION rule (Source != 'Neither')
+  # from the raw domains, so SUBJ keeps priority 1 and runs without IE/PD/EXCLUSION.
+  # An I/E violation follows IE.yaml; every I/E protocol deviation counts,
+  # whatever deemedimportant says, as in EXCLUSION.yaml.
+  - output: subj_ie_flags
+    name: workr::RunQuery
+    params:
+      df: Raw_IE
+      strQuery: "SELECT DISTINCT studyid, subjid, 'Y' AS ie_ineligible
+        FROM df
+        WHERE subjid IS NOT NULL
+          AND CASE
+            WHEN ietestcd ILIKE '%EXC%' THEN ieorres = 'Yes'
+            WHEN ietestcd ILIKE '%INC%' THEN ieorres = 'No'
+            ELSE FALSE
+          END"
+  - output: subj_pd_flags
+    name: workr::RunQuery
+    params:
+      df: Raw_PD
+      strQuery: "SELECT DISTINCT studyid, subjid, 'Y' AS pd_ineligible
+        FROM df
+        WHERE subjid IS NOT NULL
+          AND dvdecod IN ('Exclusion Criteria', 'Inclusion Criteria')"
+  - output: subj_ie
+    name: dplyr::left_join
+    params:
+      x: Raw_SUBJ
+      'y': subj_ie_flags
+      by:
+        - studyid
+        - subjid
+  - output: subj_ie_pd
+    name: dplyr::left_join
+    params:
+      x: subj_ie
+      'y': subj_pd_flags
+      by:
+        - studyid
+        - subjid
+  - output: subj_eligibility
+    name: workr::RunQuery
+    params:
+      df: subj_ie_pd
+      strQuery: "SELECT * EXCLUDE (ie_ineligible, pd_ineligible),
+        CASE
+          WHEN ie_ineligible = 'Y' OR pd_ineligible = 'Y' THEN 'Ineligible'
+          ELSE 'Eligible'
+        END AS drv_eligibility_status
+        FROM df"
+  # gsm.roadmap#121 G4: no related fatal AE is a status, not missing data.
+  - output: subj_derived
+    name: tidyr::replace_na
+    params:
+      data: subj_eligibility
+      replace:
+        drv_treatment_related_death: No related fatal AE recorded
   - output: Mapped_SUBJ
     name: workr::RunQuery
     params:
-      df: Raw_SUBJ
+      df: subj_derived
       strQuery: "SELECT * FROM df WHERE enrollyn == 'Y'"
