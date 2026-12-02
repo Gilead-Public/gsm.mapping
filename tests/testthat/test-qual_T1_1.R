@@ -6,7 +6,11 @@ disp_source_fields <- c(
   "drv_withdrawn_dt",
   "drv_death_dt",
   "drv_ae_death_dt",
-  "rbqm_flags"
+  "rbqm_flags",
+  "drv_days_lapsed_enrl_death",
+  "drv_premature_death_status",
+  "drv_treatment_related_death",
+  "drv_ae_medra_coded_terms"
 )
 
 test_that("Qual: mappings now done by individual domain, test that inputs and outputs of priority 1 mappings are completed as expected (#97, #114, #128, #129, #169)", {
