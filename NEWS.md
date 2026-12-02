@@ -3,6 +3,7 @@
 This minor release adds the fatal adverse event fields needed for the Premature Deaths report's Fatal AE Listing.
 
 - `AE` passes three fatal adverse event fields to `Mapped_AE`: `aeout` (outcome), `aereldrv` (derived relatedness) and `aesdth` (serious: resulted in death) (#135).
+- `SUBJ` passes six upstream study disposition fields to `Mapped_SUBJ`: `drv_study_disposition`, `drv_last_contact_dt`, `drv_withdrawn_dt`, `drv_death_dt`, `drv_ae_death_dt` and `rbqm_flags` (#169).
 
 # gsm.mapping v1.2.0
 
