@@ -90,26 +90,44 @@ testthat::test_that("verify complete_death() internal response filter is working
 })
 
 testthat::test_that("verify complete_death() output is valid for data.frame input (#47, #134)", {
-  expect_snapshot(test)
-  pd <- mapped_data$Mapped_OverallResponse %>%
-    filter(ovrlresp == "PD") %>%
-    group_by(subjid) %>%
-    reframe(first_pd = min(rs_dt))
+  # Double programming rather than a snapshot, so the check holds for whichever
+  # test data the run uses (the PR bundle or the published release).
+  key <- c("studyid", "subjid")
+  raw_death <- lData$Raw_Death %>%
+    filter(!is.na(subjid), !is.na(death_dt)) %>%
+    transmute(studyid, subjid, death_dt = as.Date(death_dt), deathcls)
 
-  study_comp_death <- mapped_data$Mapped_STUDCOMP %>%
+  died <- mapped_data$Mapped_STUDCOMP %>%
     filter(compreas == "Death") %>%
-    select(subjid, compreas)
+    select(all_of(key)) %>%
+    bind_rows(select(raw_death, all_of(key))) %>%
+    distinct() %>%
+    left_join(raw_death, by = key) %>%
+    left_join(
+      select(mapped_data$Mapped_Randomization, all_of(key), rgmn_dt),
+      by = key
+    ) %>%
+    mutate(death_dy = as.numeric(death_dt - rgmn_dt), death = TRUE)
 
-  total <- lSource$Raw_Death %>%
-    filter(!is.na(death_dt)) %>%
-    full_join(pd, by = "subjid") %>%
-    full_join(study_comp_death, by = "subjid")
+  pd <- mapped_data$Mapped_OverallResponse %>%
+    filter(ovrlresp == "PD", !is.na(rs_dt)) %>%
+    group_by(studyid, subjid) %>%
+    summarise(pd_date = min(rs_dt), .groups = "drop")
 
-  expect_identical(sort(test$subjid), sort(total$subjid))
-  expect_true(
-    all(
-      c("subjid", "pd_date", "death_dt", "death", "deathcls") %in% names(test)
-    )
+  expected <- full_join(died, pd, by = key) %>%
+    select(studyid, subjid, death_dt, death_dy, death, deathcls, pd_date) %>%
+    arrange(studyid, subjid)
+
+  # The data must exercise deaths with and without dates, and PD-only subjects.
+  expect_true(any(expected$death %in% TRUE & !is.na(expected$death_dt)))
+  expect_true(any(expected$death %in% TRUE & is.na(expected$death_dt)))
+  expect_true(any(is.na(expected$death) & !is.na(expected$pd_date)))
+
+  expect_named(test, names(expected))
+  expect_equal(
+    as.data.frame(arrange(test, studyid, subjid)),
+    as.data.frame(expected),
+    ignore_attr = TRUE
   )
 })
 
