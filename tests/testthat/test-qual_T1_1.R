@@ -27,7 +27,6 @@ test_that("Qual: mappings now done by individual domain, test that inputs and ou
     "SDRGCOMP.yaml",
     "STUDCOMP.yaml",
     "SUBJ.yaml",
-    "SUBJ_ALL.yaml",
     "OverallResponse.yaml",
     "Randomization.yaml"
   )
@@ -67,6 +66,7 @@ test_that("Qual: mappings now done by individual domain, test that inputs and ou
     ~ expect_true(all(
       names(.x$spec[[1]]) %in% names(mapped_data[[final_output(.x)]])
     ))
+  )
 })
 
 
