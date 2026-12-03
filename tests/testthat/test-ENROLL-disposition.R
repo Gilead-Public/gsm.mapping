@@ -88,9 +88,9 @@ test_that("Mapped_ENROLL covers every lSource participant with Raw_SUBJ's dispos
   )
   enroll <- mapped$Mapped_ENROLL
   expected <- dplyr::left_join(
-    lSource$Raw_ENROLL["subjid"],
-    lSource$Raw_SUBJ[c("subjid", "drv_study_disposition")],
-    by = "subjid"
+    lSource$Raw_ENROLL[c("studyid", "subjid")],
+    lSource$Raw_SUBJ[c("studyid", "subjid", "drv_study_disposition")],
+    by = c("studyid", "subjid")
   )
 
   expect_equal(nrow(enroll), nrow(lSource$Raw_ENROLL))
