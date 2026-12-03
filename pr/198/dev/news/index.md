@@ -1,7 +1,13 @@
 # Changelog
 
-## gsm.mapping (development version)
+## gsm.mapping v1.3.0
 
+This minor release adds the fatal adverse event fields needed for the
+Premature Deaths report’s Fatal AE Listing.
+
+- `Mapped_EXCLUSION` gains `iecat_concat`, the inclusion/exclusion
+  category of each code in `ietestcd_concat`
+  ([\#188](https://github.com/Gilead-Public/gsm.mapping/issues/188)).
 - `AE` passes three fatal adverse event fields to `Mapped_AE`: `aeout`
   (outcome), `aereldrv` (derived relatedness) and `aesdth` (serious:
   resulted in death)
@@ -28,6 +34,10 @@
   ([\#197](https://github.com/Gilead-Public/gsm.mapping/issues/197)).
 - `ENROLL` maps the screen failure reason `sfreas` to `sf_reason`
   ([\#179](https://github.com/Gilead-Public/gsm.mapping/issues/179)).
+- `SUBJ` passes six upstream study disposition fields to `Mapped_SUBJ`:
+  `drv_study_disposition`, `drv_last_contact_dt`, `drv_withdrawn_dt`,
+  `drv_death_dt`, `drv_ae_death_dt` and `rbqm_flags`
+  ([\#169](https://github.com/Gilead-Public/gsm.mapping/issues/169)).
 
 ## gsm.mapping v1.2.0
 

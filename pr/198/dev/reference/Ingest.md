@@ -42,22 +42,22 @@ core_mappings <- c(
 )
 
 lSourceData <- gsm.core::lSource
-#> Warning: gsm test data "lSource" is unavailable; returning `NULL`.
-#> ℹ See `?gsm.core::lSource()` for how test data is chosen.
-#> Caused by error in `.testdata_abort_no_match()`:
-#> ! No published gsm test data matches gsm.mapping 1.2.0.9000 together
-#>   with your other installed gsm packages.
-#> ℹ gsm.mapping is probably out of step with the other gsm packages. Updating it
-#>   (or them) to a compatible set usually fixes this.
-#> ℹ To use specific data anyway, see `use_testdata_tag()` or
-#>   `use_testdata_snapshot()`.
-#> ℹ To build test data from your local packages instead, set
-#>   `options(gsm.testdata_builder = "gsm.datasim::build_testdata_bundle")`.
 
 lIngestWorkflow <- workr::MakeWorkflowList(
   strNames = core_mappings,
   strPath = "workflow/1_mappings", strPackage = "gsm.mapping"
 )[[1]]
 lRawData <- Ingest(lSourceData, lIngestWorkflow$spec)
-#> Error in appender(level = level, message = message, cli_detail = cli_detail): [ lSourceData ] must be a list.
+#> ℹ Ingesting data for AE.
+#> [INFO] Creating a new temporary DuckDB connection.
+#> duckdb keeps downloaded extensions and secrets in a temporary directory:
+#> ℹ /tmp/Rtmpjh7MfW/duckdb
+#> This is removed when the R session ends.
+#> • Extensions are re-downloaded each session.
+#> • Secrets are lost.
+#> ℹ Run duckdb(shared_home = TRUE) (or create ~/.duckdb) to keep them (suitable for most users).
+#> ℹ Run duckdb(shared_home = FALSE) to accept the temporary directory (and silence this message).
+#> ℹ See ?duckdb_storage for details and alternatives.
+#> [INFO] SQL Query complete: 3005 rows returned.
+#> [INFO] Disconnected from temporary DuckDB connection.
 ```
