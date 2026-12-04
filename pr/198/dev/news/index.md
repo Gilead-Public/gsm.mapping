@@ -29,8 +29,10 @@ Premature Deaths report’s Fatal AE Listing.
   Monitoring report statuses, and its stack order
   `ip_treatment_status_ord`. `IPNS` now requires `drv_drg_completion`
   ([\#196](https://github.com/Gilead-Public/gsm.mapping/issues/196)).
-- Added the `SUBJ_ALL` mapping: `Mapped_SUBJ_ALL` is `Mapped_SUBJ`
-  without the enrollment filter, so screened participants stay available
+- `ENROLL` adds `drv_study_disposition` from `Raw_SUBJ`, so every
+  screened participant, enrolled or not, carries a study disposition
+  (kri0012 denominator). `ENROLL` now reads the `Raw_SUBJ` domain; a
+  study that does not deliver the column still maps without it
   ([\#197](https://github.com/Gilead-Public/gsm.mapping/issues/197)).
 - `ENROLL` maps the screen failure reason `sfreas` to `sf_reason`
   ([\#179](https://github.com/Gilead-Public/gsm.mapping/issues/179)).

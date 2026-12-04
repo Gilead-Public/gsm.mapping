@@ -56,7 +56,8 @@
 <code>SUBJ</code> maps a null <code>drv_treatment_related_death</code> to “No related fatal AE recorded” (Gilead-BioStats/gsm.roadmap#121 G4).</li>
 <li>
 <code>IPNS</code> adds <code>ip_treatment_status</code>, combining <code>drv_ip_nonstarter_status</code> with <code>drv_drg_completion</code> into the IP Monitoring report statuses, and its stack order <code>ip_treatment_status_ord</code>. <code>IPNS</code> now requires <code>drv_drg_completion</code> (<a href="https://github.com/Gilead-Public/gsm.mapping/issues/196" class="external-link">#196</a>).</li>
-<li>Added the <code>SUBJ_ALL</code> mapping: <code>Mapped_SUBJ_ALL</code> is <code>Mapped_SUBJ</code> without the enrollment filter, so screened participants stay available (<a href="https://github.com/Gilead-Public/gsm.mapping/issues/197" class="external-link">#197</a>).</li>
+<li>
+<code>ENROLL</code> adds <code>drv_study_disposition</code> from <code>Raw_SUBJ</code>, so every screened participant, enrolled or not, carries a study disposition (kri0012 denominator). <code>ENROLL</code> now reads the <code>Raw_SUBJ</code> domain; a study that does not deliver the column still maps without it (<a href="https://github.com/Gilead-Public/gsm.mapping/issues/197" class="external-link">#197</a>).</li>
 <li>
 <code>ENROLL</code> maps the screen failure reason <code>sfreas</code> to <code>sf_reason</code> (<a href="https://github.com/Gilead-Public/gsm.mapping/issues/179" class="external-link">#179</a>).</li>
 <li>
