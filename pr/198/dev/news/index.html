@@ -59,7 +59,9 @@
 <li>
 <code>ENROLL</code> adds <code>drv_study_disposition</code> from <code>Raw_SUBJ</code>, so every screened participant, enrolled or not, carries a study disposition (kri0012 denominator). <code>ENROLL</code> now reads the <code>Raw_SUBJ</code> domain; a study that does not deliver the column still maps without it (<a href="https://github.com/Gilead-Public/gsm.mapping/issues/197" class="external-link">#197</a>).</li>
 <li>
-<code>ENROLL</code> maps the screen failure reason <code>sfreas</code> to <code>sf_reason</code> (<a href="https://github.com/Gilead-Public/gsm.mapping/issues/179" class="external-link">#179</a>).</li>
+<code>ENROLL</code> maps the screen failure reason <code>sfreas</code> to <code>sf_reason</code> (<a href="https://github.com/Gilead-Public/gsm.mapping/issues/179" class="external-link">#179</a>). raw+ leaves <code>sfreas</code> blank for I/E failures, so a screen failure with a blank <code>sfreas</code> and a violated I/E criterion in <code>Raw_IE</code> gets “Inclusion/Exclusion criteria not met”. <code>ENROLL</code> now reads <code>Raw_IE</code>.</li>
+<li>
+<code>Death</code> adds each participant’s <code>drv_premature_death_status</code>, <code>drv_eligibility_status</code> and <code>drv_treatment_related_death</code> from <code>Mapped_SUBJ</code> to <code>Mapped_Death</code>, so kri0015’s category breakdown counts the same deaths as its numerator (Gilead-BioStats/gsm.roadmap#617). <code>Death</code> now reads <code>Mapped_SUBJ</code>; columns the study does not deliver are left out.</li>
 <li>
 <code>SUBJ</code> passes six upstream study disposition fields to <code>Mapped_SUBJ</code>: <code>drv_study_disposition</code>, <code>drv_last_contact_dt</code>, <code>drv_withdrawn_dt</code>, <code>drv_death_dt</code>, <code>drv_ae_death_dt</code> and <code>rbqm_flags</code> (<a href="https://github.com/Gilead-Public/gsm.mapping/issues/169" class="external-link">#169</a>).</li>
 </ul></div>
