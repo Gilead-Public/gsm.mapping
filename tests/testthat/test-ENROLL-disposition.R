@@ -10,7 +10,10 @@ test_that("ENROLL adds drv_study_disposition for every screened participant (#19
   )
   # The numerator (sf_reason, #179) and denominator share one row and subjectid.
   expect_equal(res$subjectid, enroll_raw()$subjectid)
-  expect_equal(res$sf_reason[res$enrollyn == "N"], enroll_raw()$sfreas[2:3])
+  expect_equal(
+    res$sf_reason[res$enrollyn == "N"],
+    c("Inclusion/Exclusion criteria not met", "Withdrawal by subject")
+  )
 })
 
 test_that("ENROLL takes only drv_study_disposition from Raw_SUBJ (#197)", {

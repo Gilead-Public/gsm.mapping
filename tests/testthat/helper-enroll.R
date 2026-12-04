@@ -7,7 +7,19 @@ enroll_raw <- function() {
     subjectid = paste0("0001-", 1:3),
     enrollyn = c("Y", "N", "N"),
     enroll_dt = c("2025-01-01", NA, NA),
-    sfreas = c(NA, "Inclusion/Exclusion criteria not met", "Withdrawal by subject"),
+    sfreas = c(NA, NA, "Withdrawal by subject"),
+    stringsAsFactors = FALSE
+  )
+}
+
+# S2 failed an inclusion criterion with sfreas blank, as raw+ records I/E
+# failures. S1 (enrolled) and S3 (recorded reason) also have violations.
+enroll_raw_ie <- function() {
+  data.frame(
+    studyid = "S",
+    subjid = c("S1", "S2", "S2", "S3"),
+    ietestcd = c("EXCL01", "INCL01", "EXCL02", "EXCL03"),
+    ieorres = c("Yes", "No", "No", "Yes"),
     stringsAsFactors = FALSE
   )
 }
@@ -26,12 +38,12 @@ enroll_raw_subj <- function() {
 }
 
 # Routed through Ingest(): RunWorkflows() alone passes columns whatever the spec says.
-run_enroll <- function(raw, raw_subj = enroll_raw_subj()) {
+run_enroll <- function(raw, raw_subj = enroll_raw_subj(), raw_ie = enroll_raw_ie()) {
   wf <- mapping_workflows(I("ENROLL"))
   workr::RunWorkflows(
     wf,
     gsm.mapping::Ingest(
-      list(Raw_ENROLL = raw, Raw_SUBJ = raw_subj),
+      list(Raw_ENROLL = raw, Raw_SUBJ = raw_subj, Raw_IE = raw_ie),
       gsm.mapping::CombineSpecs(wf)
     )
   )$Mapped_ENROLL

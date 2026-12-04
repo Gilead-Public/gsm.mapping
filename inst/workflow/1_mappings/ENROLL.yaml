@@ -31,6 +31,16 @@ spec:
       type: character
     drv_study_disposition:
       type: character
+  # raw+ leaves sfreas blank for I/E failures, so Raw_IE supplies that reason (#179).
+  Raw_IE:
+    studyid:
+      type: character
+    subjid:
+      type: character
+    ietestcd:
+      type: character
+    ieorres:
+      type: character
 steps:
   # COLUMNS() keeps drv_study_disposition only when the study delivers it, so
   # ENROLL (and kri0012) still map a study without it.
@@ -39,7 +49,20 @@ steps:
     params:
       df: Raw_SUBJ
       strQuery: "SELECT COLUMNS('^(studyid|subjid|drv_study_disposition)$') FROM df"
-  - output: Mapped_ENROLL
+  # Same I/E violation rule as IE.yaml and SUBJ.yaml.
+  - output: enroll_ie_flags
+    name: workr::RunQuery
+    params:
+      df: Raw_IE
+      strQuery: "SELECT DISTINCT studyid, subjid, 'Y' AS ie_ineligible
+        FROM df
+        WHERE subjid IS NOT NULL
+          AND CASE
+            WHEN ietestcd ILIKE '%EXC%' THEN ieorres = 'Yes'
+            WHEN ietestcd ILIKE '%INC%' THEN ieorres = 'No'
+            ELSE FALSE
+          END"
+  - output: enroll_disp
     name: dplyr::left_join
     params:
       x: Raw_ENROLL
@@ -47,3 +70,32 @@ steps:
       by:
         - studyid
         - subjid
+  - output: enroll_ie
+    name: dplyr::left_join
+    params:
+      x: enroll_disp
+      'y': enroll_ie_flags
+      by:
+        - studyid
+        - subjid
+  # UNION BY NAME adds sf_reason when the study doesn't deliver sfreas.
+  - output: Mapped_ENROLL
+    name: workr::RunQuery
+    params:
+      df: enroll_ie
+      strQuery: "WITH enroll AS (
+          SELECT * FROM df
+          UNION ALL BY NAME
+          SELECT NULL::VARCHAR AS sf_reason WHERE FALSE
+        ),
+        derived AS (
+          SELECT * REPLACE (
+            CASE
+              WHEN enrollyn = 'N' AND sf_reason IS NULL AND ie_ineligible = 'Y'
+                THEN 'Inclusion/Exclusion criteria not met'
+              ELSE sf_reason
+            END AS sf_reason
+          )
+          FROM enroll
+        )
+        SELECT * EXCLUDE (ie_ineligible) FROM derived"
