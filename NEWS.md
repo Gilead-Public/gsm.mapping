@@ -10,6 +10,7 @@ This minor release adds the fatal adverse event fields needed for the Premature 
 - `IPNS` adds `ip_treatment_status`, combining `drv_ip_nonstarter_status` with `drv_drg_completion` into the IP Monitoring report statuses, and its stack order `ip_treatment_status_ord`. `IPNS` now requires `drv_drg_completion` (#196).
 - `ENROLL` adds `drv_study_disposition` from `Raw_SUBJ`, so every screened participant, enrolled or not, carries a study disposition (kri0012 denominator). `ENROLL` now reads the `Raw_SUBJ` domain; a study that does not deliver the column still maps without it (#197).
 - `ENROLL` maps the screen failure reason `sfreas` to `sf_reason` (#179). raw+ leaves `sfreas` blank for I/E failures, so a screen failure with a blank `sfreas` and a violated I/E criterion in `Raw_IE` gets "Inclusion/Exclusion criteria not met". `ENROLL` now reads `Raw_IE`.
+- `Death` adds each participant's `drv_premature_death_status`, `drv_eligibility_status` and `drv_treatment_related_death` from `Mapped_SUBJ` to `Mapped_Death`, so kri0015's category breakdown counts the same deaths as its numerator (Gilead-BioStats/gsm.roadmap#617). `Death` now reads `Mapped_SUBJ`; columns the study does not deliver are left out.
 - `SUBJ` passes six upstream study disposition fields to `Mapped_SUBJ`: `drv_study_disposition`, `drv_last_contact_dt`, `drv_withdrawn_dt`, `drv_death_dt`, `drv_ae_death_dt` and `rbqm_flags` (#169).
 
 # gsm.mapping v1.2.0
