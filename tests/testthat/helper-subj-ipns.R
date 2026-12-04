@@ -11,12 +11,40 @@ mapping_workflows <- function(strNames) {
   )
 }
 
+# SUBJ derives drv_eligibility_status from the raw I/E and PD domains, so a
+# SUBJ fixture needs them too. Empty by default: every participant is Eligible.
+empty_raw_ie <- function() {
+  data.frame(
+    studyid = character(),
+    subjid = character(),
+    ietestcd = character(),
+    ieorres = character(),
+    stringsAsFactors = FALSE
+  )
+}
+
+empty_raw_pd <- function() {
+  data.frame(
+    studyid = character(),
+    subjectenrollmentnumber = character(),
+    crocategory = character(),
+    deemedimportant = character(),
+    stringsAsFactors = FALSE
+  )
+}
+
 # Routed through Ingest(): RunWorkflows() alone passes columns whatever the spec says.
-run_from_raw_subj <- function(raw, strNames = "SUBJ") {
+run_from_raw_subj <- function(
+  raw,
+  strNames = "SUBJ",
+  raw_ie = empty_raw_ie(),
+  raw_pd = empty_raw_pd()
+) {
   wf <- mapping_workflows(strNames)
+  bRawOnly <- purrr::map_lgl(wf, ~ all(startsWith(names(.x$spec), "Raw_")))
   lRaw <- gsm.mapping::Ingest(
-    list(Raw_SUBJ = raw),
-    gsm.mapping::CombineSpecs(wf["SUBJ"])
+    list(Raw_SUBJ = raw, Raw_IE = raw_ie, Raw_PD = raw_pd),
+    gsm.mapping::CombineSpecs(wf[bRawOnly])
   )
   workr::RunWorkflows(wf, lRaw)
 }

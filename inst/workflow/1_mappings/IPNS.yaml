@@ -27,11 +27,13 @@ spec:
       type: character
     drv_kit_assigned:
       type: character
+    drv_drg_completion:
+      type: character
 steps:
   # Isolated from SUBJ.yaml on purpose: a CASE over an absent column fails the
   # whole subject mapping, which would break every study without the upstream
   # derivation. Here the failure is confined to studies selecting IPNS.
-  - output: Mapped_IPNS
+  - output: ipns_classified
     name: workr::RunQuery
     params:
       df: Mapped_SUBJ
@@ -39,7 +41,7 @@ steps:
         SELECT studyid, subjid, invid, country,
                drv_enrollment_dt, drv_ip_dosed, drv_ip_first_dose_dt,
                drv_enrl_first_dose_days, drv_days_lapsed_since_enrl,
-               drv_ip_nonstarter_status, drv_kit_assigned,
+               drv_ip_nonstarter_status, drv_kit_assigned, drv_drg_completion,
                CASE drv_ip_nonstarter_status
                  WHEN 'Dosed'                                THEN 0
                  WHEN 'Potential Non-Starter within window'  THEN 1
@@ -51,5 +53,41 @@ steps:
                  WHEN 'Potential Non-Starter within window'  THEN 'Potential IP non-starter - within window'
                  WHEN 'Potential Non-Starter outside window' THEN 'Potential IP non-starter - outside window'
                  WHEN 'Confirmed Non-Starter'                THEN 'Confirmed IP non-starter'
-               END AS ipns_status
+               END AS ipns_status,
+               -- Same rule and labels as gsm.kri ipm_ClassifyParticipants().
+               CASE
+                 WHEN upper(trim(drv_ip_dosed)) = 'Y' AND (drv_drg_completion IS NULL OR drv_drg_completion = '')
+                   THEN 'Treatment ongoing'
+                 WHEN upper(trim(drv_ip_dosed)) = 'Y' AND drv_drg_completion = 'N'
+                   THEN 'Premature treatment discontinuation'
+                 WHEN upper(trim(drv_ip_dosed)) = 'Y' AND drv_drg_completion = 'Potential No'
+                   THEN 'Potential premature treatment discontinuation'
+                 WHEN upper(trim(drv_ip_dosed)) = 'Y' AND drv_drg_completion = 'Y'
+                   THEN 'Treatment complete per protocol'
+                 WHEN upper(trim(drv_ip_dosed)) = 'N' AND drv_ip_nonstarter_status = 'Potential Non-Starter within window'
+                   THEN 'Potential IP non-starter - within window'
+                 WHEN upper(trim(drv_ip_dosed)) = 'N' AND drv_ip_nonstarter_status = 'Potential Non-Starter outside window'
+                   THEN 'Potential IP non-starter - outside window'
+                 WHEN upper(trim(drv_ip_dosed)) = 'N' AND drv_ip_nonstarter_status = 'Confirmed Non-Starter'
+                   THEN 'Confirmed IP non-starter'
+                 ELSE 'Unrecognized status'
+               END AS ip_treatment_status
+        FROM df
+  # Stack order of gsm.kri ipm_StatusColors().
+  - output: Mapped_IPNS
+    name: workr::RunQuery
+    params:
+      df: ipns_classified
+      strQuery: >
+        SELECT *,
+               CASE ip_treatment_status
+                 WHEN 'Potential IP non-starter - within window'      THEN 1
+                 WHEN 'Potential IP non-starter - outside window'     THEN 2
+                 WHEN 'Confirmed IP non-starter'                      THEN 3
+                 WHEN 'Premature treatment discontinuation'           THEN 4
+                 WHEN 'Potential premature treatment discontinuation' THEN 5
+                 WHEN 'Unrecognized status'                           THEN 6
+                 WHEN 'Treatment ongoing'                             THEN 7
+                 WHEN 'Treatment complete per protocol'               THEN 8
+               END AS ip_treatment_status_ord
         FROM df

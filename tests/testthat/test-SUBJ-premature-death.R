@@ -26,7 +26,7 @@ test_that("SUBJ passes the four premature death fields to Mapped_SUBJ with their
   expect_type(res$drv_days_lapsed_enrl_death, "integer")
   expect_identical(res$drv_days_lapsed_enrl_death, raw$drv_days_lapsed_enrl_death)
   expect_identical(res$drv_premature_death_status, raw$drv_premature_death_status)
-  expect_identical(res$drv_treatment_related_death, raw$drv_treatment_related_death)
+  expect_identical(res$drv_treatment_related_death[1], "Y")
 })
 
 test_that("comma-joined MedDRA terms reach Mapped_SUBJ unsplit (#193)", {
@@ -50,4 +50,19 @@ test_that("a study delivering none of the premature death fields still maps SUBJ
 
   expect_equal(nrow(res), 5)
   expect_false(any(grepl("death|medra", names(res))))
+})
+
+test_that("a null drv_treatment_related_death maps to 'No related fatal AE recorded' (#193, gsm.roadmap#121 G4)", {
+  res <- run_from_raw_subj(premature_death_raw())$Mapped_SUBJ
+
+  expect_identical(
+    res$drv_treatment_related_death,
+    c("Y", rep("No related fatal AE recorded", 4))
+  )
+  # G5 and G7 are unchanged: the other death fields keep their nulls.
+  expect_identical(res$drv_days_lapsed_enrl_death, c(12L, 45L, NA, NA, 120L))
+  expect_identical(
+    res$drv_ae_medra_coded_terms,
+    c("Cardiac arrest, Sepsis", NA, NA, NA, NA)
+  )
 })
