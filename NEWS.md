@@ -7,6 +7,8 @@ This minor release adds the fatal adverse event fields needed for the Premature 
 - `SUBJ` passes four premature death fields to `Mapped_SUBJ`: `drv_days_lapsed_enrl_death`, `drv_premature_death_status`, `drv_treatment_related_death` and `drv_ae_medra_coded_terms` (#193, Gilead-BioStats/gsm.roadmap#121).
 - `SUBJ` passes six upstream study disposition fields to `Mapped_SUBJ`: `drv_study_disposition`, `drv_last_contact_dt`, `drv_withdrawn_dt`, `drv_death_dt`, `drv_ae_death_dt` and `rbqm_flags` (#169).
 
+- Added the `BURDEN` mapping, producing `Mapped_BURDEN` with each study site's DQS active-protocol count (`active_protocol_count`) for the Site Burden KRI. Sites without a DQS row get `NA`, not 0, and conflicting counts for one site raise an error (#182).
+
 # gsm.mapping v1.2.0
 
 This minor release adds the mappings needed for the IP Monitoring (IP non-starters and premature treatment discontinuation) and Repeat Measurements metrics.
