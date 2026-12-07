@@ -36,4 +36,5 @@ steps:
       x: Temp_BurdenSites
       'y': Temp_Burden
       by: invid
+      na_matches: never
       relationship: many-to-one
