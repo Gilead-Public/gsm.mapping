@@ -67,7 +67,7 @@ test_that("ENROLL adds only drv_study_disposition when run alongside SUBJ (#197)
     Raw_IE = empty_raw_ie(),
     Raw_PD = empty_raw_pd()
   )
-  wf <- mapping_workflows(I(c("SUBJ", "ENROLL")))
+  wf <- mapping_workflows(I(c("IE", "PD", "SUBJ", "ENROLL")))
   mapped <- workr::RunWorkflows(
     wf,
     gsm.mapping::Ingest(lRaw, gsm.mapping::CombineSpecs(wf))
@@ -84,7 +84,7 @@ test_that("Mapped_ENROLL covers every lSource participant with Raw_SUBJ's dispos
   lSource <- gsm.core::lSource
   skip_if_not("drv_study_disposition" %in% names(lSource$Raw_SUBJ))
 
-  wf <- mapping_workflows(I(c("SUBJ", "ENROLL")))
+  wf <- mapping_workflows(I(c("IE", "PD", "SUBJ", "ENROLL")))
   mapped <- workr::RunWorkflows(
     wf,
     gsm.mapping::Ingest(lSource, gsm.mapping::CombineSpecs(wf))

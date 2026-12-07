@@ -2,7 +2,7 @@ meta:
   Type: Mapped
   ID: IPNS
   Description: IP Non-Starter Status Mapping
-  Priority: 2
+  Priority: 3
 spec:
   Mapped_SUBJ:
     studyid:

@@ -11,8 +11,25 @@ mapping_workflows <- function(strNames) {
   )
 }
 
-# SUBJ derives drv_eligibility_status from the raw I/E and PD domains, so a
-# SUBJ fixture needs them too. Empty by default: every participant is Eligible.
+# Ingests only the raw domains. CombineSpecs() also returns the Mapped_* input
+# specs, which Ingest() would apply to the raw source of the same domain.
+ingest_raw <- function(lRaw, wf) {
+  lSpecs <- purrr::map(wf, ~ .x$spec[startsWith(names(.x$spec), "Raw_")])
+  gsm.mapping::Ingest(
+    lRaw,
+    gsm.mapping::CombineSpecs(lSpecs, bIsWorkflow = FALSE)
+  )
+}
+
+# Routed through Ingest(): RunWorkflows() alone passes columns whatever the spec says.
+run_mappings <- function(strNames, lRaw) {
+  wf <- mapping_workflows(I(strNames))
+  workr::RunWorkflows(wf, ingest_raw(lRaw, wf))
+}
+
+# SUBJ derives drv_eligibility_status from Mapped_IE and Mapped_PD, so a SUBJ
+# fixture runs the IE and PD mappings too. Empty by default: every participant
+# is Eligible.
 empty_raw_ie <- function() {
   data.frame(
     studyid = character(),
@@ -33,20 +50,16 @@ empty_raw_pd <- function() {
   )
 }
 
-# Routed through Ingest(): RunWorkflows() alone passes columns whatever the spec says.
 run_from_raw_subj <- function(
   raw,
   strNames = "SUBJ",
   raw_ie = empty_raw_ie(),
   raw_pd = empty_raw_pd()
 ) {
-  wf <- mapping_workflows(strNames)
-  bRawOnly <- purrr::map_lgl(wf, ~ all(startsWith(names(.x$spec), "Raw_")))
-  lRaw <- gsm.mapping::Ingest(
-    list(Raw_SUBJ = raw, Raw_IE = raw_ie, Raw_PD = raw_pd),
-    gsm.mapping::CombineSpecs(wf[bRawOnly])
+  run_mappings(
+    c("IE", "PD", strNames),
+    list(Raw_SUBJ = raw, Raw_IE = raw_ie, Raw_PD = raw_pd)
   )
-  workr::RunWorkflows(wf, lRaw)
 }
 
 ptd_raw <- function() {

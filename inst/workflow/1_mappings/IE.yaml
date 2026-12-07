@@ -41,6 +41,8 @@ steps:
           WHEN iecat_custom = 'IN' AND ieorres = 'No' then 'Y'
         END as ie_violation
        FROM df"
+  # Mapped_IE keeps only violations; SUBJ, ENROLL and EXCLUSION read it rather
+  # than repeat the rule.
   - output: Mapped_IE
     name: workr::RunQuery
     params:

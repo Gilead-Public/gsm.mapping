@@ -37,14 +37,10 @@ enroll_raw_subj <- function() {
   )
 }
 
-# Routed through Ingest(): RunWorkflows() alone passes columns whatever the spec says.
+# ENROLL reads Mapped_IE for the I/E screen failure reason (#179).
 run_enroll <- function(raw, raw_subj = enroll_raw_subj(), raw_ie = enroll_raw_ie()) {
-  wf <- mapping_workflows(I("ENROLL"))
-  workr::RunWorkflows(
-    wf,
-    gsm.mapping::Ingest(
-      list(Raw_ENROLL = raw, Raw_SUBJ = raw_subj, Raw_IE = raw_ie),
-      gsm.mapping::CombineSpecs(wf)
-    )
+  run_mappings(
+    c("IE", "ENROLL"),
+    list(Raw_ENROLL = raw, Raw_SUBJ = raw_subj, Raw_IE = raw_ie)
   )$Mapped_ENROLL
 }

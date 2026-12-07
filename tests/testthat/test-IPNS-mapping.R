@@ -181,12 +181,7 @@ test_that("every lSource participant gets a recognised ip_treatment_status (#196
   lSource <- gsm.core::lSource
   skip_if_not("drv_drg_completion" %in% names(lSource$Raw_SUBJ))
 
-  wf <- mapping_workflows(c("SUBJ", "IPNS"))
-  bRawOnly <- purrr::map_lgl(wf, ~ all(startsWith(names(.x$spec), "Raw_")))
-  mapped <- workr::RunWorkflows(
-    wf,
-    gsm.mapping::Ingest(lSource, gsm.mapping::CombineSpecs(wf[bRawOnly]))
-  )
+  mapped <- run_mappings(c("IE", "PD", "SUBJ", "IPNS"), lSource)
   res <- mapped$Mapped_IPNS
 
   expect_equal(nrow(res), nrow(mapped$Mapped_SUBJ))

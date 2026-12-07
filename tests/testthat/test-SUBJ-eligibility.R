@@ -88,12 +88,7 @@ test_that("drv_eligibility_status agrees with Mapped_EXCLUSION.Source != 'Neithe
     Raw_ENROLL = raw_subj[c("studyid", "invid", "country", "subjid", "enrollyn")] %>%
       dplyr::mutate(subjectid = subjid)
   )
-  wf <- mapping_workflows(c("SUBJ", "IE", "PD", "ENROLL", "EXCLUSION"))
-  bRawOnly <- purrr::map_lgl(wf, ~ all(startsWith(names(.x$spec), "Raw_")))
-  mapped <- workr::RunWorkflows(
-    wf,
-    gsm.mapping::Ingest(lRaw, gsm.mapping::CombineSpecs(wf[bRawOnly]))
-  )
+  mapped <- run_mappings(c("IE", "PD", "SUBJ", "ENROLL", "EXCLUSION"), lRaw)
 
   excl <- mapped$Mapped_EXCLUSION
   ineligible_excl <- unique(excl$subjid[excl$Source != "Neither"])
@@ -108,12 +103,7 @@ test_that("drv_eligibility_status reconciles with Mapped_EXCLUSION on lSource (#
   lSource <- gsm.core::lSource
   skip_if_not(all(c("Raw_SUBJ", "Raw_IE", "Raw_PD", "Raw_ENROLL") %in% names(lSource)))
 
-  wf <- mapping_workflows(c("SUBJ", "IE", "PD", "ENROLL", "EXCLUSION"))
-  bRawOnly <- purrr::map_lgl(wf, ~ all(startsWith(names(.x$spec), "Raw_")))
-  mapped <- workr::RunWorkflows(
-    wf,
-    gsm.mapping::Ingest(lSource, gsm.mapping::CombineSpecs(wf[bRawOnly]))
-  )
+  mapped <- run_mappings(c("IE", "PD", "SUBJ", "ENROLL", "EXCLUSION"), lSource)
 
   subj <- mapped$Mapped_SUBJ
   excl <- mapped$Mapped_EXCLUSION

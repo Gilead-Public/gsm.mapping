@@ -2,7 +2,7 @@ meta:
   Type: Mapped
   ID: Death
   Description: Death Data Mapping
-  Priority: 2
+  Priority: 3
 spec:
   Raw_Death:
     studyid:
