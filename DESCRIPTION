@@ -21,7 +21,7 @@ Imports:
     cli,
     DBI,
     dbplyr,
-    dplyr,
+    dplyr (>= 1.1.1),
     duckdb,
     glue,
     gsm.core (>= 1.4.0),
