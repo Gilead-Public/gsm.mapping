@@ -20,7 +20,12 @@ Premature Deaths report’s Fatal AE Listing.
 - `SUBJ` adds `drv_eligibility_status` (“Eligible” / “Ineligible”) to
   `Mapped_SUBJ`. A participant is Ineligible with an I/E violation or
   any I/E protocol deviation, the same rule as `Mapped_EXCLUSION`.
-  `SUBJ` now reads the `Raw_IE` and `Raw_PD` domains
+  `SUBJ` reads the violations in `Mapped_IE` and the I/E deviations
+  flagged in `Mapped_PD`
+  ([\#195](https://github.com/Gilead-Public/gsm.mapping/issues/195)).
+- `PD` adds `ie_deviation` to `Mapped_PD`: “Y” for an inclusion or
+  exclusion criteria deviation, whatever `deemedimportant` says. `SUBJ`
+  and `EXCLUSION` read it rather than repeat the rule
   ([\#195](https://github.com/Gilead-Public/gsm.mapping/issues/195)).
 - `SUBJ` maps a null `drv_treatment_related_death` to “No related fatal
   AE recorded” (Gilead-BioStats/gsm.roadmap#121 G4).
@@ -37,8 +42,14 @@ Premature Deaths report’s Fatal AE Listing.
 - `ENROLL` maps the screen failure reason `sfreas` to `sf_reason`
   ([\#179](https://github.com/Gilead-Public/gsm.mapping/issues/179)).
   raw+ leaves `sfreas` blank for I/E failures, so a screen failure with
-  a blank `sfreas` and a violated I/E criterion in `Raw_IE` gets
-  “Inclusion/Exclusion criteria not met”. `ENROLL` now reads `Raw_IE`.
+  a blank `sfreas` and an I/E violation in `Mapped_IE` gets
+  “Inclusion/Exclusion criteria not met”. `ENROLL` now reads
+  `Mapped_IE`.
+- Mapping priorities follow these dependencies. `SUBJ` and `ENROLL` move
+  to priority 2, after `IE` and `PD`. `EXCLUSION` and the `Mapped_SUBJ`
+  consumers (`DATACHG`, `DATAENT`, `Death`, `IPNS`, `QUERY`, `VS`) move
+  to priority 3. A caller that runs a subset of mappings must include
+  `IE` and `PD` with `SUBJ`, and `IE` with `ENROLL`.
 - `Death` adds each participant’s `drv_premature_death_status`,
   `drv_eligibility_status` and `drv_treatment_related_death` from
   `Mapped_SUBJ` to `Mapped_Death`, so kri0015’s category breakdown
