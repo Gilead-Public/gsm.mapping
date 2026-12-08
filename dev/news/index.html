@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">gsm.mapping</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">1.2.0.9000</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">1.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -22,10 +22,6 @@
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="active nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-examples" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Examples</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-examples"><li><a class="dropdown-item" href="../examples/Example_MappingWorkflow.html">Example Mapping Workflow</a></li>
-  </ul></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
 <li class="nav-item"><a class="external-link nav-link" href="https://github.com/Gilead-Public/gsm.mapping/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
@@ -42,9 +38,31 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="gsmmapping-development-version">gsm.mapping (development version)<a class="anchor" aria-label="anchor" href="#gsmmapping-development-version"></a></h2>
+<h2 class="pkg-version" data-toc-text="1.3.0" id="gsmmapping-v130">gsm.mapping v1.3.0<a class="anchor" aria-label="anchor" href="#gsmmapping-v130"></a></h2>
+<p>This minor release adds the fatal adverse event fields needed for the Premature Deaths report’s Fatal AE Listing.</p>
 <ul><li>
+<code>Mapped_EXCLUSION</code> gains <code>iecat_concat</code>, the inclusion/exclusion category of each code in <code>ietestcd_concat</code> (<a href="https://github.com/Gilead-Public/gsm.mapping/issues/188" class="external-link">#188</a>).</li>
+<li>
 <code>AE</code> passes three fatal adverse event fields to <code>Mapped_AE</code>: <code>aeout</code> (outcome), <code>aereldrv</code> (derived relatedness) and <code>aesdth</code> (serious: resulted in death) (<a href="https://github.com/Gilead-Public/gsm.mapping/issues/135" class="external-link">#135</a>).</li>
+<li>
+<code>SUBJ</code> passes four premature death fields to <code>Mapped_SUBJ</code>: <code>drv_days_lapsed_enrl_death</code>, <code>drv_premature_death_status</code>, <code>drv_treatment_related_death</code> and <code>drv_ae_medra_coded_terms</code> (<a href="https://github.com/Gilead-Public/gsm.mapping/issues/193" class="external-link">#193</a>, Gilead-BioStats/gsm.roadmap#121).</li>
+<li>
+<code>SUBJ</code> adds <code>drv_eligibility_status</code> (“Eligible” / “Ineligible”) to <code>Mapped_SUBJ</code>. A participant is Ineligible with an I/E violation or any I/E protocol deviation, the same rule as <code>Mapped_EXCLUSION</code>. <code>SUBJ</code> reads the violations in <code>Mapped_IE</code> and the I/E deviations flagged in <code>Mapped_PD</code> (<a href="https://github.com/Gilead-Public/gsm.mapping/issues/195" class="external-link">#195</a>).</li>
+<li>
+<code>PD</code> adds <code>ie_deviation</code> to <code>Mapped_PD</code>: “Y” for an inclusion or exclusion criteria deviation, whatever <code>deemedimportant</code> says. <code>SUBJ</code> and <code>EXCLUSION</code> read it rather than repeat the rule (<a href="https://github.com/Gilead-Public/gsm.mapping/issues/195" class="external-link">#195</a>).</li>
+<li>
+<code>SUBJ</code> maps a null <code>drv_treatment_related_death</code> to “No related fatal AE recorded” (Gilead-BioStats/gsm.roadmap#121 G4).</li>
+<li>
+<code>IPNS</code> adds <code>ip_treatment_status</code>, combining <code>drv_ip_nonstarter_status</code> with <code>drv_drg_completion</code> into the IP Monitoring report statuses, and its stack order <code>ip_treatment_status_ord</code>. <code>IPNS</code> now requires <code>drv_drg_completion</code> (<a href="https://github.com/Gilead-Public/gsm.mapping/issues/196" class="external-link">#196</a>).</li>
+<li>
+<code>ENROLL</code> adds <code>drv_study_disposition</code> from <code>Raw_SUBJ</code>, so every screened participant, enrolled or not, carries a study disposition (kri0012 denominator). <code>ENROLL</code> now reads the <code>Raw_SUBJ</code> domain; a study that does not deliver the column still maps without it (<a href="https://github.com/Gilead-Public/gsm.mapping/issues/197" class="external-link">#197</a>).</li>
+<li>
+<code>ENROLL</code> maps the screen failure reason <code>sfreas</code> to <code>sf_reason</code> (<a href="https://github.com/Gilead-Public/gsm.mapping/issues/179" class="external-link">#179</a>). raw+ leaves <code>sfreas</code> blank for I/E failures, so a screen failure with a blank <code>sfreas</code> and an I/E violation in <code>Mapped_IE</code> gets “Inclusion/Exclusion criteria not met”. <code>ENROLL</code> now reads <code>Mapped_IE</code>.</li>
+<li>Mapping priorities follow these dependencies. <code>SUBJ</code> and <code>ENROLL</code> move to priority 2, after <code>IE</code> and <code>PD</code>. <code>EXCLUSION</code> and the <code>Mapped_SUBJ</code> consumers (<code>DATACHG</code>, <code>DATAENT</code>, <code>Death</code>, <code>IPNS</code>, <code>QUERY</code>, <code>VS</code>) move to priority 3. A caller that runs a subset of mappings must include <code>IE</code> and <code>PD</code> with <code>SUBJ</code>, and <code>IE</code> with <code>ENROLL</code>.</li>
+<li>
+<code>Death</code> adds each participant’s <code>drv_premature_death_status</code>, <code>drv_eligibility_status</code> and <code>drv_treatment_related_death</code> from <code>Mapped_SUBJ</code> to <code>Mapped_Death</code>, so kri0015’s category breakdown counts the same deaths as its numerator (Gilead-BioStats/gsm.roadmap#617). <code>Death</code> now reads <code>Mapped_SUBJ</code>; columns the study does not deliver are left out.</li>
+<li>
+<code>SUBJ</code> passes six upstream study disposition fields to <code>Mapped_SUBJ</code>: <code>drv_study_disposition</code>, <code>drv_last_contact_dt</code>, <code>drv_withdrawn_dt</code>, <code>drv_death_dt</code>, <code>drv_ae_death_dt</code> and <code>rbqm_flags</code> (<a href="https://github.com/Gilead-Public/gsm.mapping/issues/169" class="external-link">#169</a>).</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.2.0" id="gsmmapping-v120">gsm.mapping v1.2.0<a class="anchor" aria-label="anchor" href="#gsmmapping-v120"></a></h2>
