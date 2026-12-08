@@ -41,7 +41,7 @@ steps:
         SELECT studyid, subjid, invid, country,
                drv_enrollment_dt, drv_ip_dosed, drv_ip_first_dose_dt,
                drv_enrl_first_dose_days, drv_days_lapsed_since_enrl,
-               drv_ip_nonstarter_status, drv_kit_assigned, drv_drg_completion,
+               drv_ip_nonstarter_status, drv_kit_assigned,
                CASE drv_ip_nonstarter_status
                  WHEN 'Dosed'                                THEN 0
                  WHEN 'Potential Non-Starter within window'  THEN 1
