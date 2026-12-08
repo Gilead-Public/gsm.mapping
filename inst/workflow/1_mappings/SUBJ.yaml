@@ -152,4 +152,4 @@ steps:
     name: workr::RunQuery
     params:
       df: subj_cols
-      strQuery: "SELECT * FROM df WHERE enrollyn == 'Y'"
+      strQuery: "SELECT * FROM df WHERE enrollyn ILIKE 'Y%'"
