@@ -40,6 +40,7 @@ run_exclusion_mapping <- function() {
       dvdecod = character(),
       deemedimportant = character(),
       dvdtm = as.POSIXct(character()),
+      ie_deviation = character(),
       stringsAsFactors = FALSE
     )
   )
