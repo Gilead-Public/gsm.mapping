@@ -40,11 +40,6 @@ spec:
 steps:
   # COLUMNS() keeps drv_study_disposition only when the study delivers it, so
   # ENROLL (and kri0012) still map a study without it.
-  - output: enroll_disposition
-    name: workr::RunQuery
-    params:
-      df: Raw_SUBJ
-      strQuery: "SELECT COLUMNS('^(studyid|subjid|drv_study_disposition)$') FROM df"
   - output: enroll_ie_flags
     name: workr::RunQuery
     params:
@@ -54,7 +49,7 @@ steps:
     name: dplyr::left_join
     params:
       x: Raw_ENROLL
-      'y': enroll_disposition
+      'y': Raw_SUBJ
       by:
         - studyid
         - subjid
