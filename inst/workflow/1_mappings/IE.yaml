@@ -28,7 +28,7 @@ steps:
       strQuery: "SELECT *,
         CASE
           WHEN ietestcd ILIKE 'EX%' THEN 'EX'
-          WHEN ietestcd ILIKE '%INC%' THEN 'IN'
+          WHEN ietestcd ILIKE 'IN%' THEN 'IN'
         END as iecat_custom
       FROM df"
   - output: ie_violation
