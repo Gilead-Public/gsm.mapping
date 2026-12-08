@@ -50,6 +50,12 @@ spec:
       type: character
     subjid:
       type: character
+    drv_premature_death_status:
+      type: character
+    drv_eligibility_status:
+      type: character
+    drv_treatment_related_death:
+      type: character
 steps:
   - name: workr::RunQuery
     output: Temp_Death
@@ -66,17 +72,11 @@ steps:
       dfRandomization: Mapped_Randomization
       chrDeathResponse: DEATH
       chrPDResponse: Progressive Disease
-  # COLUMNS() keeps whichever of these the study delivers.
-  - name: workr::RunQuery
-    output: Temp_DeathSubj
-    params:
-      df: Mapped_SUBJ
-      strQuery: "SELECT COLUMNS('^(studyid|subjid|drv_premature_death_status|drv_eligibility_status|drv_treatment_related_death)$') FROM df"
   - name: dplyr::left_join
     output: Mapped_Death
     params:
       x: Temp_DeathComplete
-      'y': Temp_DeathSubj
+      'y': Mapped_SUBJ
       by:
         - studyid
         - subjid
