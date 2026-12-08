@@ -49,7 +49,10 @@ test_that("a study delivering none of the premature death fields still maps SUBJ
   )])$Mapped_SUBJ
 
   expect_equal(nrow(res), 5)
-  expect_false(any(grepl("death|medra", names(res))))
+  # gsm.kri#396 selects these two, so SUBJ always outputs them (NA here).
+  always <- c("drv_premature_death_status", "drv_treatment_related_death")
+  expect_true(all(is.na(unlist(res[always]))))
+  expect_false(any(grepl("death|medra", setdiff(names(res), always))))
 })
 
 test_that("a null drv_treatment_related_death maps to 'No related fatal AE recorded' (#193, gsm.roadmap#121 G4)", {

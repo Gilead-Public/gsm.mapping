@@ -55,7 +55,7 @@ test_that("ENROLL still maps a study whose Raw_SUBJ lacks drv_study_disposition 
   res <- run_enroll(enroll_raw(), raw_subj)
 
   expect_equal(nrow(res), 3)
-  expect_false("drv_study_disposition" %in% names(res))
+  expect_true(all(is.na(res$drv_study_disposition)))
   expect_equal(res$subjectid, enroll_raw()$subjectid)
 })
 

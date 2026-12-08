@@ -72,11 +72,18 @@ steps:
       dfRandomization: Mapped_Randomization
       chrDeathResponse: DEATH
       chrPDResponse: Progressive Disease
+  # RunWorkflows() passes Mapped_SUBJ whole, whatever the spec lists; COLUMNS()
+  # still maps a Mapped_SUBJ built without these fields.
+  - name: workr::RunQuery
+    output: Temp_DeathSubj
+    params:
+      df: Mapped_SUBJ
+      strQuery: "SELECT COLUMNS('^(studyid|subjid|drv_premature_death_status|drv_eligibility_status|drv_treatment_related_death)$') FROM df"
   - name: dplyr::left_join
     output: Mapped_Death
     params:
       x: Temp_DeathComplete
-      'y': Mapped_SUBJ
+      'y': Temp_DeathSubj
       by:
         - studyid
         - subjid

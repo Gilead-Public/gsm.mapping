@@ -101,7 +101,9 @@ test_that("Qual: mappings now done by individual domain, test that inputs and ou
     mapped_p2_yaml,
     ~ iwalk(.x$spec, function(cols, domain) {
       input <- if (startsWith(domain, "Raw_")) lData else mapped_data
-      expect_true(all(names(cols) %in% names(input[[domain]])))
+      expect_true(all(
+        setdiff(names(cols), disp_source_fields) %in% names(input[[domain]])
+      ))
     })
   )
 
@@ -110,7 +112,8 @@ test_that("Qual: mappings now done by individual domain, test that inputs and ou
   iwalk(
     mapped_p2_yaml,
     ~ expect_true(all(
-      names(.x$spec[[1]]) %in% names(mapped_data[[final_output(.x)]])
+      setdiff(names(.x$spec[[1]]), disp_source_fields) %in%
+        names(mapped_data[[final_output(.x)]])
     ))
   )
 })
@@ -168,6 +171,7 @@ test_that("Qual: mappings now done by individual domain, test that inputs and ou
         c(
           names(lData[names(.x$spec)][[1]]),
           names(lData["Raw_SUBJ"][[1]]),
+          names(mapped_data$Mapped_SUBJ),
           names(lData["Raw_Randomization"][[1]]),
           names(lData["Raw_OverallResponse"][[1]]),
           names(lData["Raw_STUDCOMP"][[1]])

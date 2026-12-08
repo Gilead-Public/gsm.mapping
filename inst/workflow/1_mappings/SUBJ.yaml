@@ -136,8 +136,20 @@ steps:
       data: subj_eligibility
       replace:
         drv_treatment_related_death: No related fatal AE recorded
-  - output: Mapped_SUBJ
+  # Always carry the fields gsm.kri distributions select (gsm.kri#396). After
+  # replace_na, so an undelivered field stays NA rather than getting the G4 label.
+  - output: subj_cols
     name: workr::RunQuery
     params:
       df: subj_derived
+      strQuery: "SELECT * FROM df
+        UNION ALL BY NAME
+        SELECT NULL::VARCHAR AS drv_premature_death_status,
+               NULL::VARCHAR AS drv_treatment_related_death,
+               NULL::VARCHAR AS drv_study_disposition
+        WHERE FALSE"
+  - output: Mapped_SUBJ
+    name: workr::RunQuery
+    params:
+      df: subj_cols
       strQuery: "SELECT * FROM df WHERE enrollyn == 'Y'"

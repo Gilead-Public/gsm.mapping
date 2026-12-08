@@ -38,8 +38,17 @@ spec:
     subjid:
       type: character
 steps:
-  # COLUMNS() keeps drv_study_disposition only when the study delivers it, so
-  # ENROLL (and kri0012) still map a study without it.
+  # The spec doesn't narrow Raw_SUBJ in a combined run (CombineSpecs unions the
+  # SUBJ columns in), so project here; NULL when the study doesn't deliver it.
+  - output: enroll_disposition
+    name: workr::RunQuery
+    params:
+      df: Raw_SUBJ
+      strQuery: "SELECT studyid, subjid, drv_study_disposition FROM (
+          SELECT * FROM df
+          UNION ALL BY NAME
+          SELECT NULL::VARCHAR AS drv_study_disposition WHERE FALSE
+        )"
   - output: enroll_ie_flags
     name: workr::RunQuery
     params:
@@ -49,7 +58,7 @@ steps:
     name: dplyr::left_join
     params:
       x: Raw_ENROLL
-      'y': Raw_SUBJ
+      'y': enroll_disposition
       by:
         - studyid
         - subjid
@@ -74,9 +83,10 @@ steps:
         derived AS (
           SELECT * REPLACE (
             CASE
-              WHEN enrollyn = 'N' AND (sf_reason IS NULL OR trim(sf_reason) = '') AND ie_ineligible = 'Y'
+              WHEN enrollyn = 'Y' THEN NULL
+              WHEN enrollyn = 'N' AND NULLIF(trim(sf_reason), '') IS NULL AND ie_ineligible = 'Y'
                 THEN 'Inclusion/Exclusion criteria not met'
-              ELSE sf_reason
+              ELSE NULLIF(trim(sf_reason), '')
             END AS sf_reason
           )
           FROM enroll
