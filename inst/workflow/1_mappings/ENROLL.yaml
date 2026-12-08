@@ -79,7 +79,7 @@ steps:
         derived AS (
           SELECT * REPLACE (
             CASE
-              WHEN enrollyn = 'N' AND sf_reason IS NULL AND ie_ineligible = 'Y'
+              WHEN enrollyn = 'N' AND (sf_reason IS NULL OR trim(sf_reason) = '') AND ie_ineligible = 'Y'
                 THEN 'Inclusion/Exclusion criteria not met'
               ELSE sf_reason
             END AS sf_reason
