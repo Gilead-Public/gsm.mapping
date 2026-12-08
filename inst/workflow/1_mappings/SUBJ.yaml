@@ -65,6 +65,12 @@ spec:
       type: Date
     drv_ae_death_dt:
       type: Date
+    drv_time_on_study:
+      type: integer
+    drv_time_on_treatment:
+      type: integer
+    drv_sae_exposure_period:
+      type: integer
     rbqm_flags:
       type: character
     agerep:

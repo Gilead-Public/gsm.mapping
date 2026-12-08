@@ -1,3 +1,7 @@
+# gsm.mapping (development version)
+
+- `SUBJ` passes three upstream AE / SAE exposure denominators to `Mapped_SUBJ`: `drv_time_on_study`, `drv_time_on_treatment` and `drv_sae_exposure_period` (#192, Gilead-BioStats/gsm.roadmap#481). Studies whose `Raw_SUBJ` does not yet carry them still map, without the columns. `timeonstudy` and `timeontreatment` are unchanged.
+
 # gsm.mapping v1.3.0
 
 This minor release adds the fatal adverse event fields needed for the Premature Deaths report's Fatal AE Listing.
