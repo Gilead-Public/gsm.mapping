@@ -27,7 +27,7 @@ steps:
       df: Raw_IE
       strQuery: "SELECT *,
         CASE
-          WHEN ietestcd ILIKE '%EXC%' THEN 'EX'
+          WHEN ietestcd ILIKE 'EX%' THEN 'EX'
           WHEN ietestcd ILIKE '%INC%' THEN 'IN'
         END as iecat_custom
       FROM df"
