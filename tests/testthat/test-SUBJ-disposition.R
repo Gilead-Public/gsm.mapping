@@ -48,5 +48,7 @@ test_that("a study delivering none of the disposition fields still maps SUBJ (#1
   )])$Mapped_SUBJ
 
   expect_equal(nrow(res), 3)
-  expect_false(any(names(res) %in% names(disp_raw())[6:11]))
+  # gsm.kri#396 selects drv_study_disposition, so SUBJ always outputs it (NA here).
+  expect_true(all(is.na(res$drv_study_disposition)))
+  expect_false(any(names(res) %in% names(disp_raw())[7:11]))
 })
