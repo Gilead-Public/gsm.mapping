@@ -1,17 +1,10 @@
 # Changelog
 
-## gsm.mapping v1.3.0
-
-This minor release adds the fatal adverse event fields needed for the
-Premature Deaths report’s Fatal AE Listing.
+## gsm.mapping (development version)
 
 - `Mapped_EXCLUSION` gains `iecat_concat`, the inclusion/exclusion
   category of each code in `ietestcd_concat`
   ([\#188](https://github.com/Gilead-Public/gsm.mapping/issues/188)).
-- `AE` passes three fatal adverse event fields to `Mapped_AE`: `aeout`
-  (outcome), `aereldrv` (derived relatedness) and `aesdth` (serious:
-  resulted in death)
-  ([\#135](https://github.com/Gilead-Public/gsm.mapping/issues/135)).
 - `SUBJ` passes four premature death fields to `Mapped_SUBJ`:
   `drv_days_lapsed_enrl_death`, `drv_premature_death_status`,
   `drv_treatment_related_death` and `drv_ae_medra_coded_terms`
@@ -60,6 +53,21 @@ Premature Deaths report’s Fatal AE Listing.
   `drv_study_disposition`, `drv_last_contact_dt`, `drv_withdrawn_dt`,
   `drv_death_dt`, `drv_ae_death_dt` and `rbqm_flags`
   ([\#169](https://github.com/Gilead-Public/gsm.mapping/issues/169)).
+- Added the `BURDEN` mapping, producing `Mapped_BURDEN` with each study
+  site’s DQS active-protocol count (`active_protocol_count`) for the
+  Site Burden KRI. Sites without a DQS row get `NA`, not 0, and
+  conflicting counts for one site raise an error
+  ([\#182](https://github.com/Gilead-Public/gsm.mapping/issues/182)).
+
+## gsm.mapping v1.3.0
+
+This minor release adds the fatal adverse event fields needed for the
+Premature Deaths report’s Fatal AE Listing.
+
+- `AE` passes three fatal adverse event fields to `Mapped_AE`: `aeout`
+  (outcome), `aereldrv` (derived relatedness) and `aesdth` (serious:
+  resulted in death)
+  ([\#135](https://github.com/Gilead-Public/gsm.mapping/issues/135)).
 
 ## gsm.mapping v1.2.0
 
