@@ -17,8 +17,9 @@ disp_source_fields <- c(
   "drv_treatment_related_death",
   "drv_ae_medra_coded_terms"
 )
+ae_source_fields <- "drv_sae_late_flag" # absent before gsm.datasim#228's bundle
 
-test_that("Qual: mappings now done by individual domain, test that inputs and outputs of priority 1 mappings are completed as expected (#97, #114, #128, #129, #169)", {
+test_that("Qual: mappings now done by individual domain, test that inputs and outputs of priority 1 mappings are completed as expected (#97, #114, #128, #129, #169, #201)", {
   priority1 <- c(
     "AE.yaml",
     "LB.yaml",
@@ -54,14 +55,17 @@ test_that("Qual: mappings now done by individual domain, test that inputs and ou
   iwalk(
     mapped_p1_yaml,
     ~ iwalk(.x$spec, function(cols, domain) {
-      expect_true(all(names(cols) %in% names(lData[[domain]])))
+      expect_true(all(
+        setdiff(names(cols), ae_source_fields) %in% names(lData[[domain]])
+      ))
     })
   )
   # Columns of the primary (first) domain are retained in final data.
   iwalk(
     mapped_p1_yaml,
     ~ expect_true(all(
-      names(.x$spec[[1]]) %in% names(mapped_data[[final_output(.x)]])
+      setdiff(names(.x$spec[[1]]), ae_source_fields) %in%
+        names(mapped_data[[final_output(.x)]])
     ))
   )
 })
