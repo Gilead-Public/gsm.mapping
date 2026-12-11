@@ -1,5 +1,6 @@
 # gsm.mapping (development version)
 
+- `SUBJ` passes three upstream AE / SAE exposure denominators to `Mapped_SUBJ`: `drv_time_on_study`, `drv_time_on_treatment` and `drv_sae_exposure_period` (#192, Gilead-BioStats/gsm.roadmap#481). Studies whose `Raw_SUBJ` does not yet carry them still map, without the columns. `timeonstudy` and `timeontreatment` are unchanged.
 - `Mapped_EXCLUSION` gains `iecat_concat`, the inclusion/exclusion category of each code in `ietestcd_concat` (#188).
 - `SUBJ` passes four premature death fields to `Mapped_SUBJ`: `drv_days_lapsed_enrl_death`, `drv_premature_death_status`, `drv_treatment_related_death` and `drv_ae_medra_coded_terms` (#193, Gilead-BioStats/gsm.roadmap#121).
 - `SUBJ` adds `drv_eligibility_status` ("Eligible" / "Ineligible") to `Mapped_SUBJ`. A participant is Ineligible with an I/E violation or any I/E protocol deviation, the same rule as `Mapped_EXCLUSION`. `SUBJ` reads the violations in `Mapped_IE` and the I/E deviations flagged in `Mapped_PD` (#195).
