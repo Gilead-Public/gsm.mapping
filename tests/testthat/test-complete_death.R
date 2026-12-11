@@ -37,6 +37,10 @@ test_that("Death workflow uses explicit death and progression responses (#170)",
       studyid = "STUDY001",
       subjid = c("DEATH_MATCH", "DEATH_DEFAULT", "PD_MATCH", "PD_DEFAULT"),
       rgmn_dt = as.Date("2023-01-01")
+    ),
+    Mapped_SUBJ = data.frame(
+      studyid = "STUDY001",
+      subjid = c("DEATH_MATCH", "DEATH_DEFAULT", "PD_MATCH", "PD_DEFAULT")
     )
   )
 
@@ -48,6 +52,74 @@ test_that("Death workflow uses explicit death and progression responses (#170)",
     result$pd_date[result$subjid == "PD_MATCH"],
     as.Date("2023-05-10")
   )
+})
+
+death_category_data <- function(subj) {
+  list(
+    Raw_Death = data.frame(
+      studyid = "STUDY001",
+      subjid = c("S1", "S2", "S9"),
+      death_dt = as.Date(c("2023-01-20", "2023-03-01", "2023-02-01")),
+      deathcls = "Adverse Event"
+    ),
+    Mapped_STUDCOMP = data.frame(studyid = "STUDY001", subjid = "S3", compreas = "Completed"),
+    Mapped_OverallResponse = data.frame(
+      studyid = "STUDY001", subjid = "S3", ovrlresp = "Stable Disease",
+      rs_dt = as.Date("2023-02-01")
+    ),
+    Mapped_Randomization = data.frame(
+      studyid = "STUDY001",
+      subjid = c("S1", "S2", "S3", "S9"),
+      rgmn_dt = as.Date("2023-01-01")
+    ),
+    Mapped_SUBJ = subj
+  )
+}
+
+run_death <- function(lData) {
+  workflows <- workr::MakeWorkflowList(
+    strNames = I("Death"),
+    strPath = file.path(system.file(package = "gsm.mapping"), "workflow", "1_mappings")
+  )
+  workr::RunWorkflows(workflows, lData)$Mapped_Death
+}
+
+test_that("Mapped_Death carries each participant's premature death categories from Mapped_SUBJ (gsm.roadmap#617)", {
+  subj <- data.frame(
+    studyid = "STUDY001",
+    subjid = c("S1", "S2", "S3"),
+    invid = "I1",
+    drv_premature_death_status = c(
+      "Premature Death (1-30 days)", "Premature Death (31-90 days)",
+      "Non-Death Study Completion <= 90 Days"
+    ),
+    drv_eligibility_status = c("Ineligible", "Eligible", "Eligible"),
+    drv_treatment_related_death = c("Y", "No related fatal AE recorded", "No related fatal AE recorded")
+  )
+  result <- run_death(death_category_data(subj))
+  result <- result[order(result$subjid), ]
+
+  # One row per death; S9 is not in Mapped_SUBJ, so its categories are NA.
+  expect_equal(result$subjid, c("S1", "S2", "S9"))
+  expect_equal(
+    result$drv_premature_death_status,
+    c("Premature Death (1-30 days)", "Premature Death (31-90 days)", NA)
+  )
+  expect_equal(result$drv_eligibility_status, c("Ineligible", "Eligible", NA))
+  expect_equal(
+    result$drv_treatment_related_death,
+    c("Y", "No related fatal AE recorded", NA)
+  )
+  expect_equal(result$death_dy, c(19, 59, 31))
+  expect_false("invid" %in% names(result))
+})
+
+test_that("Death still maps when Mapped_SUBJ lacks the premature death categories (gsm.roadmap#617)", {
+  subj <- data.frame(studyid = "STUDY001", subjid = c("S1", "S2", "S3"))
+  result <- run_death(death_category_data(subj))
+
+  expect_equal(nrow(result), 3)
+  expect_false(any(grepl("^drv_", names(result))))
 })
 
 testthat::test_that("verify complete_death() internal study_comp filter is working properly (#47)", {
@@ -114,8 +186,16 @@ testthat::test_that("verify complete_death() output is valid for data.frame inpu
     group_by(studyid, subjid) %>%
     summarise(pd_date = min(rs_dt), .groups = "drop")
 
+  subj_cols <- intersect(
+    names(mapped_data$Mapped_SUBJ),
+    c("drv_premature_death_status", "drv_eligibility_status", "drv_treatment_related_death")
+  )
   expected <- full_join(died, pd, by = key) %>%
     select(studyid, subjid, death_dt, death_dy, death, deathcls, pd_date) %>%
+    left_join(
+      select(mapped_data$Mapped_SUBJ, all_of(c(key, subj_cols))),
+      by = key
+    ) %>%
     arrange(studyid, subjid)
 
   # The data must exercise deaths with and without dates, and PD-only subjects.

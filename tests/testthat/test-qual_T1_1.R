@@ -1,3 +1,8 @@
+# A workflow's result is its last step's output; earlier steps are intermediates.
+final_output <- function(wf) {
+  wf$steps[[length(wf$steps)]]$output
+}
+
 # Priority 1 mappings
 # These upstream columns may be absent from older source snapshots.
 disp_source_fields <- c(
@@ -19,12 +24,10 @@ disp_source_fields <- c(
 test_that("Qual: mappings now done by individual domain, test that inputs and outputs of priority 1 mappings are completed as expected (#97, #114, #128, #129, #169)", {
   priority1 <- c(
     "AE.yaml",
-    "ENROLL.yaml",
     "LB.yaml",
     "PD.yaml",
     "SDRGCOMP.yaml",
     "STUDCOMP.yaml",
-    "SUBJ.yaml",
     "OverallResponse.yaml",
     "Randomization.yaml"
   )
@@ -47,39 +50,30 @@ test_that("Qual: mappings now done by individual domain, test that inputs and ou
   # Output from yaml is in the mapped data object
   iwalk(
     mapped_p1_yaml,
-    ~ expect_true(flatten(.x$steps)$output %in% names(mapped_data))
+    ~ expect_true(final_output(.x) %in% names(mapped_data))
   )
 
-  # Needed columns of raw data are actually in raw data and retained in final data
+  # Needed columns of each raw domain are actually in that raw data
   iwalk(
     mapped_p1_yaml,
-    ~ {
-      spec_cols <- names(flatten(.x$spec))
-      source_cols <- names(lData[names(.x$spec)][[1]])
-      mapped_cols <- names(mapped_data[[flatten(.x$steps)$output]])
-      expected_cols <- union(
-        setdiff(spec_cols, disp_source_fields),
-        intersect(spec_cols, source_cols)
-      )
-
-      expect_true(all(expected_cols %in% source_cols))
-      expect_true(all(expected_cols %in% mapped_cols))
-    }
+    ~ iwalk(.x$spec, function(cols, domain) {
+      expect_true(all(names(cols) %in% names(lData[[domain]])))
+    })
+  )
+  # Columns of the primary (first) domain are retained in final data.
+  iwalk(
+    mapped_p1_yaml,
+    ~ expect_true(all(
+      names(.x$spec[[1]]) %in% names(mapped_data[[final_output(.x)]])
+    ))
   )
 })
 
 
-# Priority 2 Mappings
+# Priority 2 Mappings: read the I/E rules from Mapped_IE and Mapped_PD
 
-test_that("Qual: mappings now done by individual domain, test that inputs and outputs of priority 2 mappings are completed as expected (#97, #114, #166)", {
-  priority2 <- c(
-    "DATACHG.yaml",
-    "DATAENT.yaml",
-    "QUERY.yaml",
-    "Death.yaml",
-    "VS.yaml",
-    "IPNS.yaml"
-  )
+test_that("Qual: mappings now done by individual domain, test that inputs and outputs of priority 2 mappings are completed as expected (#97, #114, #128, #129, #169, #195)", {
+  priority2 <- c("ENROLL.yaml", "SUBJ.yaml")
 
   mapped_p2_yaml <- map(
     priority2,
@@ -96,6 +90,64 @@ test_that("Qual: mappings now done by individual domain, test that inputs and ou
   iwalk(
     mapped_p2_yaml,
     ~ expect_true(all(
+      names(.x$spec) %in% c(names(lData), "Mapped_IE", "Mapped_PD")
+    ))
+  )
+
+  iwalk(
+    mapped_p2_yaml,
+    ~ expect_true(final_output(.x) %in% names(mapped_data))
+  )
+
+  # Needed columns of each input domain are in that raw or mapped data
+  iwalk(
+    mapped_p2_yaml,
+    ~ iwalk(.x$spec, function(cols, domain) {
+      input <- if (startsWith(domain, "Raw_")) lData else mapped_data
+      expect_true(all(
+        setdiff(names(cols), disp_source_fields) %in% names(input[[domain]])
+      ))
+    })
+  )
+
+  # Columns of the primary (first) domain are retained in final data; the
+  # other domains only feed derivations.
+  iwalk(
+    mapped_p2_yaml,
+    ~ expect_true(all(
+      setdiff(names(.x$spec[[1]]), disp_source_fields) %in%
+        names(mapped_data[[final_output(.x)]])
+    ))
+  )
+})
+
+# Priority 3 Mappings: read Mapped_SUBJ
+
+test_that("Qual: mappings now done by individual domain, test that inputs and outputs of priority 3 mappings reading Mapped_SUBJ are completed as expected (#97, #114, #166, #196)", {
+  priority3_subj <- c(
+    "DATACHG.yaml",
+    "DATAENT.yaml",
+    "QUERY.yaml",
+    "Death.yaml",
+    "VS.yaml",
+    "IPNS.yaml"
+  )
+
+  mapped_p3_subj_yaml <- map(
+    priority3_subj,
+    ~ read_yaml(
+      file.path(
+        system.file(package = "gsm.mapping"),
+        "workflow",
+        "1_mappings",
+        .x
+      )
+    )
+  )
+
+  iwalk(
+    mapped_p3_subj_yaml,
+    ~ expect_true(all(
       names(.x$spec) %in%
         c(
           names(lData),
@@ -108,20 +160,21 @@ test_that("Qual: mappings now done by individual domain, test that inputs and ou
   )
 
   iwalk(
-    mapped_p2_yaml,
+    mapped_p3_subj_yaml,
     ~ expect_true(
-      flatten(.x$steps)$output %in%
+      final_output(.x) %in%
         c(names(mapped_data), "Temp_SubjectLookup", "Temp_Death", "Temp_VS")
     )
   )
 
   iwalk(
-    mapped_p2_yaml,
+    mapped_p3_subj_yaml,
     ~ expect_true(all(
       names(flatten(.x$spec)) %in%
         c(
           names(lData[names(.x$spec)][[1]]),
           names(lData["Raw_SUBJ"][[1]]),
+          names(mapped_data$Mapped_SUBJ),
           names(lData["Raw_Randomization"][[1]]),
           names(lData["Raw_OverallResponse"][[1]]),
           names(lData["Raw_STUDCOMP"][[1]])
@@ -130,7 +183,7 @@ test_that("Qual: mappings now done by individual domain, test that inputs and ou
   )
 })
 
-# Priority 3 Mappings
+# Priority 3 Mappings: site, country and study
 
 test_that("Qual: mappings now done by individual domain, test that inputs and outputs of priority 3 mappings are completed as expected (#97)", {
   priority3 <- c("COUNTRY.yaml", "SITE.yaml", "STUDY.yaml")

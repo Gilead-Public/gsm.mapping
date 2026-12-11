@@ -2,7 +2,7 @@ meta:
   Type: Mapped
   ID: EXCLUSION
   Description: Combining IE and PD data to create QTL participant level dataset
-  Priority: 2
+  Priority: 3
 spec:
   Mapped_IE:
     studyid:
@@ -47,6 +47,8 @@ spec:
       type: character
     dvdtm:
       type: timestamp
+    ie_deviation:
+      type: character
 steps:
   - output: pivot_ie
     name: workr::RunQuery
@@ -78,7 +80,7 @@ steps:
         array_to_string(array_agg(dvdtm), ';;;') AS dvdtm,
         array_to_string(array_agg(dvterm), ';;;') AS eligibility_criteria
       FROM df
-      WHERE dvdecod IN ('Exclusion Criteria', 'Inclusion Criteria')
+      WHERE ie_deviation = 'Y'
       GROUP BY studyid, subjid"
   - output: premapped
     name: dplyr::left_join
