@@ -1,0 +1,54 @@
+meta:
+  Type: Mapped
+  ID: SDRWORKLOAD
+  Description: SDR Workload (Pending SDR Visits and Upcoming IMV) Mapping
+  Priority: 1
+spec:
+  Raw_SITE:
+    studyid:
+      type: character
+      source_col: protocol
+    invid:
+      type: character
+      source_col: pi_number
+  Raw_SDRWORKLOAD:
+    studyid:
+      type: character
+      source_col: study_id
+    invid:
+      type: character
+      source_col: site_id
+    pending_sdr_visit_count:
+      type: integer
+    upcoming_imv_flag:
+      type: character
+    next_imv_start_date:
+      type: Date
+    as_of_date:
+      type: Date
+steps:
+  - output: Temp_SDRSites
+    name: workr::RunQuery
+    params:
+      df: Raw_SITE
+      strQuery: "SELECT DISTINCT studyid, invid FROM df"
+  # The product may arrive at participant-visit grain with the site-level
+  # fields repeated on each row, so reduce it to one row per study site.
+  - output: Temp_SDRWorkload
+    name: workr::RunQuery
+    params:
+      df: Raw_SDRWORKLOAD
+      strQuery: "SELECT DISTINCT studyid, invid, pending_sdr_visit_count, upcoming_imv_flag, next_imv_start_date, as_of_date FROM df"
+  # Sites without a product row keep NA (missing coverage is not zero workload
+  # or no planned IMV), and conflicting values for one study site error rather
+  # than duplicate the site (gsm.roadmap#451).
+  - output: Mapped_SDRWORKLOAD
+    name: dplyr::left_join
+    params:
+      x: Temp_SDRSites
+      'y': Temp_SDRWorkload
+      by:
+        - studyid
+        - invid
+      na_matches: never
+      relationship: many-to-one
