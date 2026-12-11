@@ -14,7 +14,7 @@ sdrworkload_raw <- function() {
       site_id = c("I1", "I1", "I1", "I2", "I4", "I5", "I9"),
       participant_id = c("P1", "P1", "P2", "P3", NA, "P4", "P5"),
       pending_sdr_visit_count = c(18, 18, 18, 25, 0, 30, 40),
-      upcoming_imv_flag = c("N", "N", "N", "Y", "N", "N", "N"),
+      upcoming_imv_flag = c("No", "No", "No", "Yes", "No", "No", "No"),
       next_imv_start_date = as.Date(c(NA, NA, NA, "2026-12-20", NA, NA, NA)),
       as_of_date = as.Date("2026-12-11"),
       stringsAsFactors = FALSE
@@ -67,12 +67,12 @@ test_that("participant-visit rows do not inflate the site count (#202)", {
   expect_equal(res$pending_sdr_visit_count[res$invid == "I1"], 18L)
 })
 
-test_that("sites without SDR coverage get NA, not 0 or N (#202)", {
+test_that("sites without SDR coverage get NA, not 0 or 'No' (#202)", {
   res <- run_sdrworkload(sdrworkload_raw())
   expect_true(is.na(res$pending_sdr_visit_count[res$invid == "I3"]))
   expect_true(is.na(res$upcoming_imv_flag[res$invid == "I3"]))
   expect_equal(res$pending_sdr_visit_count[res$invid == "I4"], 0L)
-  expect_equal(res$upcoming_imv_flag[res$invid == "I4"], "N")
+  expect_equal(res$upcoming_imv_flag[res$invid == "I4"], "No")
   expect_false("I9" %in% res$invid)
 })
 
