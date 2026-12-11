@@ -1,5 +1,6 @@
 # gsm.mapping (development version)
 
+- `AE` passes the SAE late flag `drv_sae_late_flag` (character) to `Mapped_AE` for the SAE Timeliness KRI (#201, Gilead-BioStats/gsm.roadmap#451): `"Y"` when the SAE was entered in EDC more than one day after the SAE awareness date, otherwise `"N"`. Values pass through unchanged, and `NA` (non-serious AEs, and studies that don't capture the awareness date) is never recoded to `"N"`. Custom `Raw_AE` sources must supply `drv_sae_late_flag`; it may be all `NA`.
 - `Mapped_EXCLUSION` gains `iecat_concat`, the inclusion/exclusion category of each code in `ietestcd_concat` (#188).
 - `SUBJ` passes four premature death fields to `Mapped_SUBJ`: `drv_days_lapsed_enrl_death`, `drv_premature_death_status`, `drv_treatment_related_death` and `drv_ae_medra_coded_terms` (#193, Gilead-BioStats/gsm.roadmap#121).
 - `SUBJ` adds `drv_eligibility_status` ("Eligible" / "Ineligible") to `Mapped_SUBJ`. A participant is Ineligible with an I/E violation or any I/E protocol deviation, the same rule as `Mapped_EXCLUSION`. `SUBJ` reads the violations in `Mapped_IE` and the I/E deviations flagged in `Mapped_PD` (#195).
