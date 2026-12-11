@@ -9,7 +9,7 @@
   Redshift SDR Workload product, for the SDR Workload KRI. The product
   is joined on study and site and reduced to one row per study site, so
   participant-visit rows do not inflate the site count. Sites without a
-  product row get `NA`, not 0 or `N`, and conflicting values for one
+  product row get `NA`, not 0 or `No`, and conflicting values for one
   study site raise an error
   ([\#202](https://github.com/Gilead-Public/gsm.mapping/issues/202),
   Gilead-BioStats/gsm.roadmap#451).
