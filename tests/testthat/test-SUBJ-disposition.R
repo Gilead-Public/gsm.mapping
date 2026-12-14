@@ -38,6 +38,19 @@ test_that("SUBJ passes the six study disposition fields to Mapped_SUBJ unchanged
   }
 })
 
+test_that("SUBJ passes drv_sae_exposure_period to Mapped_SUBJ unchanged", {
+  raw <- disp_raw()
+  raw$drv_sae_exposure_period <- c(120L, 45L, NA_integer_)
+
+  res <- run_from_raw_subj(raw)$Mapped_SUBJ
+
+  expect_type(res$drv_sae_exposure_period, "integer")
+  expect_identical(
+    res$drv_sae_exposure_period,
+    raw$drv_sae_exposure_period
+  )
+})
+
 test_that("a study delivering none of the disposition fields still maps SUBJ (#169)", {
   res <- run_from_raw_subj(disp_raw()[c(
     "studyid",
