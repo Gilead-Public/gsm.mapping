@@ -40,6 +40,8 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="gsmmapping-development-version">gsm.mapping (development version)<a class="anchor" aria-label="anchor" href="#gsmmapping-development-version"></a></h2>
 <ul><li>
+<code>SUBJ</code> passes the subject-level <code>drv_sae_exposure_period</code> integer field through to <code>Mapped_SUBJ</code>; it is populated only for participants with an SAE (where <code>AESER = Y</code>) and is <code>NA</code> otherwise.</li>
+<li>
 <code>AE</code> passes the SAE late flag <code>drv_sae_late_flag</code> (character) to <code>Mapped_AE</code> for the SAE Timeliness KRI (<a href="https://github.com/Gilead-Public/gsm.mapping/issues/201" class="external-link">#201</a>, Gilead-BioStats/gsm.roadmap#451): <code>"Y"</code> when the SAE was entered in EDC more than one day after the SAE awareness date, otherwise <code>"N"</code>. Values pass through unchanged, and <code>NA</code> (non-serious AEs, and studies that don’t capture the awareness date) is never recoded to <code>"N"</code>. Custom <code>Raw_AE</code> sources must supply <code>drv_sae_late_flag</code>; it may be all <code>NA</code>.</li>
 <li>
 <code>Mapped_EXCLUSION</code> gains <code>iecat_concat</code>, the inclusion/exclusion category of each code in <code>ietestcd_concat</code> (<a href="https://github.com/Gilead-Public/gsm.mapping/issues/188" class="external-link">#188</a>).</li>

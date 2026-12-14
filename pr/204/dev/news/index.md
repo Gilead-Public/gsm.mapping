@@ -2,6 +2,9 @@
 
 ## gsm.mapping (development version)
 
+- `SUBJ` passes the subject-level `drv_sae_exposure_period` integer
+  field through to `Mapped_SUBJ`; it is populated only for participants
+  with an SAE (where `AESER = Y`) and is `NA` otherwise.
 - `AE` passes the SAE late flag `drv_sae_late_flag` (character) to
   `Mapped_AE` for the SAE Timeliness KRI
   ([\#201](https://github.com/Gilead-Public/gsm.mapping/issues/201),
