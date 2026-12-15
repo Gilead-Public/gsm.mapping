@@ -2,6 +2,13 @@
 
 ## gsm.mapping (development version)
 
+- `SUBJ` passes three upstream AE / SAE exposure denominators to
+  `Mapped_SUBJ`: `drv_time_on_study`, `drv_time_on_treatment` and
+  `drv_sae_exposure_period`
+  ([\#192](https://github.com/Gilead-Public/gsm.mapping/issues/192),
+  Gilead-BioStats/gsm.roadmap#481). Studies whose `Raw_SUBJ` does not
+  yet carry them still map, without the columns. `timeonstudy` and
+  `timeontreatment` are unchanged.
 - Added the `SDRWORKLOAD` mapping, producing `Mapped_SDRWORKLOAD` with
   each study site’s pending source data review visit count
   (`pending_sdr_visit_count`), upcoming interim monitoring visit flag
