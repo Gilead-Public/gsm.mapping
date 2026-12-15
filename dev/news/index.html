@@ -39,7 +39,8 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="gsmmapping-development-version">gsm.mapping (development version)<a class="anchor" aria-label="anchor" href="#gsmmapping-development-version"></a></h2>
-<ul><li>
+<ul><li>Added the <code>SDRWORKLOAD</code> mapping, producing <code>Mapped_SDRWORKLOAD</code> with each study site’s pending source data review visit count (<code>pending_sdr_visit_count</code>), upcoming interim monitoring visit flag (<code>upcoming_imv_flag</code>), <code>next_imv_start_date</code> and <code>as_of_date</code> from the Redshift SDR Workload product, for the SDR Workload KRI. The product is joined on study and site and reduced to one row per study site, so participant-visit rows do not inflate the site count. Sites without a product row get <code>NA</code>, not 0 or <code>No</code>, and conflicting values for one study site raise an error (<a href="https://github.com/Gilead-Public/gsm.mapping/issues/202" class="external-link">#202</a>, Gilead-BioStats/gsm.roadmap#451).</li>
+<li>
 <code>Mapped_EXCLUSION</code> gains <code>iecat_concat</code>, the inclusion/exclusion category of each code in <code>ietestcd_concat</code> (<a href="https://github.com/Gilead-Public/gsm.mapping/issues/188" class="external-link">#188</a>).</li>
 <li>
 <code>SUBJ</code> passes four premature death fields to <code>Mapped_SUBJ</code>: <code>drv_days_lapsed_enrl_death</code>, <code>drv_premature_death_status</code>, <code>drv_treatment_related_death</code> and <code>drv_ae_medra_coded_terms</code> (<a href="https://github.com/Gilead-Public/gsm.mapping/issues/193" class="external-link">#193</a>, Gilead-BioStats/gsm.roadmap#121).</li>

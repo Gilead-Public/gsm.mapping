@@ -2,6 +2,17 @@
 
 ## gsm.mapping (development version)
 
+- Added the `SDRWORKLOAD` mapping, producing `Mapped_SDRWORKLOAD` with
+  each study site’s pending source data review visit count
+  (`pending_sdr_visit_count`), upcoming interim monitoring visit flag
+  (`upcoming_imv_flag`), `next_imv_start_date` and `as_of_date` from the
+  Redshift SDR Workload product, for the SDR Workload KRI. The product
+  is joined on study and site and reduced to one row per study site, so
+  participant-visit rows do not inflate the site count. Sites without a
+  product row get `NA`, not 0 or `No`, and conflicting values for one
+  study site raise an error
+  ([\#202](https://github.com/Gilead-Public/gsm.mapping/issues/202),
+  Gilead-BioStats/gsm.roadmap#451).
 - `Mapped_EXCLUSION` gains `iecat_concat`, the inclusion/exclusion
   category of each code in `ietestcd_concat`
   ([\#188](https://github.com/Gilead-Public/gsm.mapping/issues/188)).
