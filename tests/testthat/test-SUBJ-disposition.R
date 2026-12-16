@@ -38,7 +38,7 @@ test_that("SUBJ passes the six study disposition fields to Mapped_SUBJ unchanged
   }
 })
 
-test_that("SUBJ passes drv_sae_exposure_period to Mapped_SUBJ unchanged", {
+test_that("SUBJ passes drv_sae_exposure_period to Mapped_SUBJ unchanged (#201)", {
   raw <- disp_raw()
   raw$drv_sae_exposure_period <- c(120L, 45L, NA_integer_)
 
