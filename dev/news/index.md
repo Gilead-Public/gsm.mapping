@@ -2,6 +2,15 @@
 
 ## gsm.mapping (development version)
 
+- `AE` passes the SAE late flag `drv_sae_late_flag` (character) to
+  `Mapped_AE` for the SAE Timeliness KRI
+  ([\#201](https://github.com/Gilead-Public/gsm.mapping/issues/201),
+  Gilead-BioStats/gsm.roadmap#451): `"Y"` when the SAE was entered in
+  EDC more than one day after the SAE awareness date, otherwise `"N"`.
+  Values pass through unchanged, and `NA` (non-serious AEs, and studies
+  that don’t capture the awareness date) is never recoded to `"N"`.
+  Custom `Raw_AE` sources must supply `drv_sae_late_flag`; it may be all
+  `NA`.
 - `SUBJ` passes three upstream AE / SAE exposure denominators to
   `Mapped_SUBJ`: `drv_time_on_study`, `drv_time_on_treatment` and
   `drv_sae_exposure_period`
