@@ -15,7 +15,10 @@ disp_source_fields <- c(
   "drv_days_lapsed_enrl_death",
   "drv_premature_death_status",
   "drv_treatment_related_death",
-  "drv_ae_medra_coded_terms"
+  "drv_ae_medra_coded_terms",
+  "drv_time_on_study",
+  "drv_time_on_treatment",
+  "drv_sae_exposure_period"
 )
 ae_source_fields <- "drv_sae_late_flag" # absent before gsm.datasim#228's bundle
 

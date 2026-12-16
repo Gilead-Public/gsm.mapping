@@ -31,8 +31,6 @@ spec:
       type: character
     drv_ip_first_dose_dt:
       type: Date
-    drv_sae_exposure_period:
-      type: integer
     drv_enrl_first_dose_days:
       type: integer
     drv_days_lapsed_since_enrl:
@@ -67,6 +65,12 @@ spec:
       type: Date
     drv_ae_death_dt:
       type: Date
+    drv_time_on_study:
+      type: integer
+    drv_time_on_treatment:
+      type: integer
+    drv_sae_exposure_period:
+      type: integer
     rbqm_flags:
       type: character
     agerep:
