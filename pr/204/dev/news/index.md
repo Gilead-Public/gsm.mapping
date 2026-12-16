@@ -2,9 +2,6 @@
 
 ## gsm.mapping (development version)
 
-- `SUBJ` passes the subject-level `drv_sae_exposure_period` integer
-  field through to `Mapped_SUBJ`; it is populated only for participants
-  with an SAE (where `AESER = Y`) and is `NA` otherwise.
 - `AE` passes the SAE late flag `drv_sae_late_flag` (character) to
   `Mapped_AE` for the SAE Timeliness KRI
   ([\#201](https://github.com/Gilead-Public/gsm.mapping/issues/201),
@@ -14,6 +11,26 @@
   that don’t capture the awareness date) is never recoded to `"N"`.
   Custom `Raw_AE` sources must supply `drv_sae_late_flag`; it may be all
   `NA`.
+- `SUBJ` passes three upstream AE / SAE exposure denominators to
+  `Mapped_SUBJ`: `drv_time_on_study`, `drv_time_on_treatment` and
+  `drv_sae_exposure_period`
+  ([\#192](https://github.com/Gilead-Public/gsm.mapping/issues/192),
+  Gilead-BioStats/gsm.roadmap#481). The integer
+  `drv_sae_exposure_period` is populated only for participants with an
+  SAE (where `AESER = Y`) and is `NA` otherwise. Studies whose
+  `Raw_SUBJ` does not yet carry them still map, without the columns.
+  `timeonstudy` and `timeontreatment` are unchanged.
+- Added the `SDRWORKLOAD` mapping, producing `Mapped_SDRWORKLOAD` with
+  each study site’s pending source data review visit count
+  (`pending_sdr_visit_count`), upcoming interim monitoring visit flag
+  (`upcoming_imv_flag`), `next_imv_start_date` and `as_of_date` from the
+  Redshift SDR Workload product, for the SDR Workload KRI. The product
+  is joined on study and site and reduced to one row per study site, so
+  participant-visit rows do not inflate the site count. Sites without a
+  product row get `NA`, not 0 or `No`, and conflicting values for one
+  study site raise an error
+  ([\#202](https://github.com/Gilead-Public/gsm.mapping/issues/202),
+  Gilead-BioStats/gsm.roadmap#451).
 - `Mapped_EXCLUSION` gains `iecat_concat`, the inclusion/exclusion
   category of each code in `ietestcd_concat`
   ([\#188](https://github.com/Gilead-Public/gsm.mapping/issues/188)).
