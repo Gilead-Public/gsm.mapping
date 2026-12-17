@@ -1,4 +1,8 @@
-# gsm.mapping (development version)
+# gsm.mapping v1.4.0
+
+This minor release expands mapping support for study disposition, eligibility,
+premature death, SAE timeliness, exposure denominators, IP treatment, and
+site risk assessment.
 
 - `AE` passes the SAE late flag `drv_sae_late_flag` (character) to `Mapped_AE` for the SAE Timeliness KRI (#201, Gilead-BioStats/gsm.roadmap#451): `"Y"` when the SAE was entered in EDC more than one day after the SAE awareness date, otherwise `"N"`. Values pass through unchanged, and `NA` (non-serious AEs, and studies that don't capture the awareness date) is never recoded to `"N"`. Custom `Raw_AE` sources must supply `drv_sae_late_flag`; it may be all `NA`.
 - `SUBJ` passes three upstream AE / SAE exposure denominators to `Mapped_SUBJ`: `drv_time_on_study`, `drv_time_on_treatment` and `drv_sae_exposure_period` (#192, Gilead-BioStats/gsm.roadmap#481). Studies whose `Raw_SUBJ` does not yet carry them still map, without the columns. `timeonstudy` and `timeontreatment` are unchanged.
