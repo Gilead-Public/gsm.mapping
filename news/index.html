@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">gsm.mapping</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -22,10 +22,6 @@
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="active nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-examples" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Examples</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-examples"><li><a class="dropdown-item" href="../examples/Example_MappingWorkflow.html">Example Mapping Workflow</a></li>
-  </ul></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
 <li class="nav-item"><a class="external-link nav-link" href="https://github.com/Gilead-Public/gsm.mapping/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
@@ -41,6 +37,37 @@
       <small>Source: <a href="https://github.com/Gilead-Public/gsm.mapping/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.4.0" id="gsmmapping-v140">gsm.mapping v1.4.0<a class="anchor" aria-label="anchor" href="#gsmmapping-v140"></a></h2>
+<p>This minor release expands mapping support for study disposition, eligibility, premature death, SAE timeliness, exposure denominators, IP treatment, and site risk assessment.</p>
+<ul><li>Added the <code>BURDEN</code> mapping, producing <code>Mapped_BURDEN</code> with each site’s active-protocol count for the Site Burden KRI (<a href="https://github.com/Gilead-Public/gsm.mapping/issues/182" class="external-link">#182</a>).</li>
+<li>Added the <code>SDRWORKLOAD</code> mapping, producing <code>Mapped_SDRWORKLOAD</code> with each site’s pending SDR visits and upcoming IMV for the SDR Workload KRI (<a href="https://github.com/Gilead-Public/gsm.mapping/issues/202" class="external-link">#202</a>).</li>
+<li>
+<code>AE</code> passes the SAE late flag <code>drv_sae_late_flag</code> to <code>Mapped_AE</code> for the SAE Timeliness KRI (<a href="https://github.com/Gilead-Public/gsm.mapping/issues/201" class="external-link">#201</a>).</li>
+<li>
+<code>SUBJ</code> passes the AE / SAE exposure denominators <code>drv_time_on_study</code>, <code>drv_time_on_treatment</code> and <code>drv_sae_exposure_period</code> to <code>Mapped_SUBJ</code> (<a href="https://github.com/Gilead-Public/gsm.mapping/issues/192" class="external-link">#192</a>).</li>
+<li>
+<code>SUBJ</code> passes the four premature death fields to <code>Mapped_SUBJ</code>, labeling a missing <code>drv_treatment_related_death</code> as “No related fatal AE recorded” (<a href="https://github.com/Gilead-Public/gsm.mapping/issues/193" class="external-link">#193</a>).</li>
+<li>
+<code>SUBJ</code> passes six upstream study disposition fields to <code>Mapped_SUBJ</code> (<a href="https://github.com/Gilead-Public/gsm.mapping/issues/169" class="external-link">#169</a>).</li>
+<li>
+<code>SUBJ</code> adds <code>drv_eligibility_status</code> (“Eligible” / “Ineligible”), based on I/E violations and I/E protocol deviations (<a href="https://github.com/Gilead-Public/gsm.mapping/issues/195" class="external-link">#195</a>).</li>
+<li>
+<code>PD</code> adds <code>ie_deviation</code> to <code>Mapped_PD</code>, flagging inclusion/exclusion criteria deviations (<a href="https://github.com/Gilead-Public/gsm.mapping/issues/195" class="external-link">#195</a>).</li>
+<li>
+<code>Death</code> adds premature death, eligibility and treatment-related death categories from <code>Mapped_SUBJ</code> to <code>Mapped_Death</code> (<a href="https://github.com/Gilead-Public/gsm.mapping/issues/193" class="external-link">#193</a>, <a href="https://github.com/Gilead-Public/gsm.mapping/issues/195" class="external-link">#195</a>).</li>
+<li>
+<code>ENROLL</code> adds <code>drv_study_disposition</code>, so every screened participant carries a study disposition (<a href="https://github.com/Gilead-Public/gsm.mapping/issues/197" class="external-link">#197</a>).</li>
+<li>
+<code>ENROLL</code> maps the screen-failure reason <code>sfreas</code> to <code>sf_reason</code>, filling in I/E failures from <code>Mapped_IE</code> (<a href="https://github.com/Gilead-Public/gsm.mapping/issues/179" class="external-link">#179</a>).</li>
+<li>
+<code>IPNS</code> adds <code>ip_treatment_status</code> and <code>ip_treatment_status_ord</code> for the IP Monitoring report, and now requires <code>drv_drg_completion</code> (<a href="https://github.com/Gilead-Public/gsm.mapping/issues/196" class="external-link">#196</a>).</li>
+<li>
+<code>Mapped_EXCLUSION</code> gains <code>iecat_concat</code>, the I/E category of each code in <code>ietestcd_concat</code> (<a href="https://github.com/Gilead-Public/gsm.mapping/issues/188" class="external-link">#188</a>).</li>
+<li>Mapping priorities now follow the new dependencies: <code>SUBJ</code> and <code>ENROLL</code> run after <code>IE</code> and <code>PD</code>, so subsets of mappings must include them (<a href="https://github.com/Gilead-Public/gsm.mapping/issues/179" class="external-link">#179</a>, <a href="https://github.com/Gilead-Public/gsm.mapping/issues/195" class="external-link">#195</a>).</li>
+<li>
+<code>ENROLL</code>, <code>SUBJ</code>, <code>EXCLUSION</code> and <code>STUDY</code> accept <code>enrollyn</code> as <code>Y</code>/<code>N</code> or <code>Yes</code>/<code>No</code>.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.3.0" id="gsmmapping-v130">gsm.mapping v1.3.0<a class="anchor" aria-label="anchor" href="#gsmmapping-v130"></a></h2>
 <p>This minor release adds the fatal adverse event fields needed for the Premature Deaths report’s Fatal AE Listing.</p>
