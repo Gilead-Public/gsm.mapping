@@ -19,6 +19,7 @@ site risk assessment.
 - `Death` adds each participant's `drv_premature_death_status`, `drv_eligibility_status` and `drv_treatment_related_death` from `Mapped_SUBJ` to `Mapped_Death`, so kri0015's category breakdown counts the same deaths as its numerator (Gilead-BioStats/gsm.roadmap#617). `Death` now reads `Mapped_SUBJ`; columns the study does not deliver are left out.
 - `SUBJ` passes six upstream study disposition fields to `Mapped_SUBJ`: `drv_study_disposition`, `drv_last_contact_dt`, `drv_withdrawn_dt`, `drv_death_dt`, `drv_ae_death_dt` and `rbqm_flags` (#169).
 - Added the `BURDEN` mapping, producing `Mapped_BURDEN` with each study site's DQS active-protocol count (`active_protocol_count`) for the Site Burden KRI. Sites without a DQS row get `NA`, not 0, and conflicting counts for one site raise an error (#182).
+- `ENROLL`, `SUBJ`, `EXCLUSION` and `STUDY` accept `enrollyn` as `Y`/`N` or `Yes`/`No`, matching on the first letter (#207).
 
 # gsm.mapping v1.3.0
 
