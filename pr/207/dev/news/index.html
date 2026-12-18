@@ -67,6 +67,8 @@
 <li>
 <code>SUBJ</code> passes six upstream study disposition fields to <code>Mapped_SUBJ</code>: <code>drv_study_disposition</code>, <code>drv_last_contact_dt</code>, <code>drv_withdrawn_dt</code>, <code>drv_death_dt</code>, <code>drv_ae_death_dt</code> and <code>rbqm_flags</code> (<a href="https://github.com/Gilead-Public/gsm.mapping/issues/169" class="external-link">#169</a>).</li>
 <li>Added the <code>BURDEN</code> mapping, producing <code>Mapped_BURDEN</code> with each study site’s DQS active-protocol count (<code>active_protocol_count</code>) for the Site Burden KRI. Sites without a DQS row get <code>NA</code>, not 0, and conflicting counts for one site raise an error (<a href="https://github.com/Gilead-Public/gsm.mapping/issues/182" class="external-link">#182</a>).</li>
+<li>
+<code>ENROLL</code>, <code>SUBJ</code>, <code>EXCLUSION</code> and <code>STUDY</code> accept <code>enrollyn</code> as <code>Y</code>/<code>N</code> or <code>Yes</code>/<code>No</code>, matching on the first letter (<a href="https://github.com/Gilead-Public/gsm.mapping/issues/207" class="external-link">#207</a>).</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.3.0" id="gsmmapping-v130">gsm.mapping v1.3.0<a class="anchor" aria-label="anchor" href="#gsmmapping-v130"></a></h2>

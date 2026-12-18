@@ -89,6 +89,9 @@ treatment, and site risk assessment.
   Site Burden KRI. Sites without a DQS row get `NA`, not 0, and
   conflicting counts for one site raise an error
   ([\#182](https://github.com/Gilead-Public/gsm.mapping/issues/182)).
+- `ENROLL`, `SUBJ`, `EXCLUSION` and `STUDY` accept `enrollyn` as `Y`/`N`
+  or `Yes`/`No`, matching on the first letter
+  ([\#207](https://github.com/Gilead-Public/gsm.mapping/issues/207)).
 
 ## gsm.mapping v1.3.0
 
