@@ -65,7 +65,7 @@ steps:
     name: workr::RunQuery
     params:
       df: Raw_SUBJ
-      strQuery: "SELECT studyid as GroupID, COUNT(DISTINCT subjid) as ParticipantCount, COUNT(DISTINCT invid) as SiteCount FROM df WHERE enrollyn == 'Y' GROUP BY studyid"
+      strQuery: "SELECT studyid as GroupID, COUNT(DISTINCT subjid) as ParticipantCount, COUNT(DISTINCT invid) as SiteCount FROM df WHERE enrollyn ILIKE 'Y%' GROUP BY studyid"
   - output: Temp_CountTargetsWide
     name: dplyr::left_join
     params:

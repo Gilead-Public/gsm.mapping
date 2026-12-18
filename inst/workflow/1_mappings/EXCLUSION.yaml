@@ -100,4 +100,4 @@ steps:
           WHEN ie_violation IS NULL AND eligibility_criteria IS NOT NULL THEN 'Eligibility PD only'
           WHEN ie_violation = 'Y' AND eligibility_criteria IS NOT NULL THEN 'Ineligible, Both Criteria'
         ELSE 'Neither'
-      END AS Source  FROM df WHERE enrollyn = 'Y'"
+      END AS Source  FROM df WHERE enrollyn ILIKE 'Y%'"
