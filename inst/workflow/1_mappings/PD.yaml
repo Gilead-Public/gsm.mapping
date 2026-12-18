@@ -22,8 +22,14 @@ spec:
       type: timestamp
       source_col: deviationdate
 steps:
+  # ie_deviation flags an I/E criteria deviation, whatever deemedimportant says.
+  # SUBJ (drv_eligibility_status) and EXCLUSION read it rather than repeat the rule.
   - output: Mapped_PD
-    name: =
+    name: workr::RunQuery
     params:
-      lhs: Mapped_PD
-      rhs: Raw_PD
+      df: Raw_PD
+      strQuery: "SELECT *,
+        CASE
+          WHEN dvdecod IN ('Exclusion Criteria', 'Inclusion Criteria') THEN 'Y'
+        END AS ie_deviation
+        FROM df"

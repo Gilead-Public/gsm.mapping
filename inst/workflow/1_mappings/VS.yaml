@@ -2,7 +2,7 @@ meta:
   Type: Mapped
   ID: VS
   Description: Vital Signs Data Mapping
-  Priority: 2
+  Priority: 3
 spec:
   Raw_VS:
     studyid:

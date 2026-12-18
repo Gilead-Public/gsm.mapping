@@ -1,3 +1,23 @@
+# gsm.mapping v1.4.0
+
+This minor release expands mapping support for study disposition, eligibility, premature death, SAE timeliness, exposure denominators, IP treatment, and site risk assessment.
+
+- Added the `BURDEN` mapping, producing `Mapped_BURDEN` with each site's active-protocol count for the Site Burden KRI (#182).
+- Added the `SDRWORKLOAD` mapping, producing `Mapped_SDRWORKLOAD` with each site's pending SDR visits and upcoming IMV for the SDR Workload KRI (#202).
+- `AE` passes the SAE late flag `drv_sae_late_flag` to `Mapped_AE` for the SAE Timeliness KRI (#201).
+- `SUBJ` passes the AE / SAE exposure denominators `drv_time_on_study`, `drv_time_on_treatment` and `drv_sae_exposure_period` to `Mapped_SUBJ` (#192).
+- `SUBJ` passes the four premature death fields to `Mapped_SUBJ`, labeling a missing `drv_treatment_related_death` as "No related fatal AE recorded" (#193).
+- `SUBJ` passes six upstream study disposition fields to `Mapped_SUBJ` (#169).
+- `SUBJ` adds `drv_eligibility_status` ("Eligible" / "Ineligible"), based on I/E violations and I/E protocol deviations (#195).
+- `PD` adds `ie_deviation` to `Mapped_PD`, flagging inclusion/exclusion criteria deviations (#195).
+- `Death` adds premature death, eligibility and treatment-related death categories from `Mapped_SUBJ` to `Mapped_Death` (#193, #195).
+- `ENROLL` adds `drv_study_disposition`, so every screened participant carries a study disposition (#197).
+- `ENROLL` maps the screen-failure reason `sfreas` to `sf_reason`, filling in I/E failures from `Mapped_IE` (#179).
+- `IPNS` adds `ip_treatment_status` and `ip_treatment_status_ord` for the IP Monitoring report, and now requires `drv_drg_completion` (#196).
+- `Mapped_EXCLUSION` gains `iecat_concat`, the I/E category of each code in `ietestcd_concat` (#188).
+- Mapping priorities now follow the new dependencies: `SUBJ` and `ENROLL` run after `IE` and `PD`, so subsets of mappings must include them (#179, #195).
+- `ENROLL`, `SUBJ`, `EXCLUSION` and `STUDY` accept `enrollyn` as `Y`/`N` or `Yes`/`No`.
+
 # gsm.mapping v1.3.0
 
 This minor release adds the fatal adverse event fields needed for the Premature Deaths report's Fatal AE Listing.

@@ -28,7 +28,13 @@ lData <- list(
     rename(subject_nsv = subjectname),
   Raw_QUERY = lSource$Raw_QUERY %>%
     rename(subject_nsv = subjectname),
-  Raw_ENROLL = lSource$Raw_ENROLL,
+  # sfreas (#179) arrives with gsm.datasim#215; until the test data carries it,
+  # supply an empty sf_reason as for deathcls below.
+  Raw_ENROLL = if ("sfreas" %in% names(lSource$Raw_ENROLL)) {
+    lSource$Raw_ENROLL %>% rename(sf_reason = sfreas)
+  } else {
+    lSource$Raw_ENROLL %>% mutate(sf_reason = NA_character_)
+  },
   Raw_SITE = lSource$Raw_SITE %>%
     rename(studyid = protocol) %>%
     rename(invid = pi_number) %>%

@@ -2,7 +2,7 @@ meta:
   Type: Mapped
   ID: QUERY
   Description: Query Data Mapping
-  Priority: 2
+  Priority: 3
 spec:
   Raw_QUERY:
     studyid:

@@ -2,7 +2,7 @@ meta:
   Type: Mapped
   ID: ENROLL
   Description: Enrollment Data Mapping
-  Priority: 1
+  Priority: 2
 spec:
   Raw_ENROLL:
     studyid:
@@ -19,9 +19,76 @@ spec:
       type: character
     enroll_dt:
       type: Date
+    sf_reason:
+      type: character
+      source_col: sfreas
+  # Raw_SUBJ supplies drv_study_disposition for every screened participant,
+  # enrolled or not (kri0012, #197).
+  Raw_SUBJ:
+    studyid:
+      type: character
+    subjid:
+      type: character
+    drv_study_disposition:
+      type: character
+  # raw+ leaves sfreas blank for I/E failures, so Mapped_IE supplies that reason (#179).
+  Mapped_IE:
+    studyid:
+      type: character
+    subjid:
+      type: character
 steps:
-  - output: Mapped_ENROLL
-    name: =
+  # The spec doesn't narrow Raw_SUBJ in a combined run (CombineSpecs unions the
+  # SUBJ columns in), so project here; NULL when the study doesn't deliver it.
+  - output: enroll_disposition
+    name: workr::RunQuery
     params:
-      lhs: Mapped_ENROLL
-      rhs: Raw_ENROLL
+      df: Raw_SUBJ
+      strQuery: "SELECT studyid, subjid, drv_study_disposition FROM (
+          SELECT * FROM df
+          UNION ALL BY NAME
+          SELECT NULL::VARCHAR AS drv_study_disposition WHERE FALSE
+        )"
+  - output: enroll_ie_flags
+    name: workr::RunQuery
+    params:
+      df: Mapped_IE
+      strQuery: "SELECT DISTINCT studyid, subjid, 'Y' AS ie_ineligible FROM df"
+  - output: enroll_disp
+    name: dplyr::left_join
+    params:
+      x: Raw_ENROLL
+      'y': enroll_disposition
+      by:
+        - studyid
+        - subjid
+  - output: enroll_ie
+    name: dplyr::left_join
+    params:
+      x: enroll_disp
+      'y': enroll_ie_flags
+      by:
+        - studyid
+        - subjid
+  # UNION BY NAME adds sf_reason when the study doesn't deliver sfreas.
+  - output: Mapped_ENROLL
+    name: workr::RunQuery
+    params:
+      df: enroll_ie
+      strQuery: "WITH enroll AS (
+          SELECT * FROM df
+          UNION ALL BY NAME
+          SELECT NULL::VARCHAR AS sf_reason WHERE FALSE
+        ),
+        derived AS (
+          SELECT * REPLACE (
+            CASE
+              WHEN enrollyn ILIKE 'Y%' THEN NULL
+              WHEN enrollyn ILIKE 'N%' AND NULLIF(trim(sf_reason), '') IS NULL AND ie_ineligible = 'Y'
+                THEN 'Inclusion/Exclusion criteria not met'
+              ELSE NULLIF(trim(sf_reason), '')
+            END AS sf_reason
+          )
+          FROM enroll
+        )
+        SELECT * EXCLUDE (ie_ineligible) FROM derived"

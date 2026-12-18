@@ -2,7 +2,7 @@ meta:
   Type: Mapped
   ID: Death
   Description: Death Data Mapping
-  Priority: 2
+  Priority: 3
 spec:
   Raw_Death:
     studyid:
@@ -44,6 +44,18 @@ spec:
       type: character
     rgmn_dt:
       type: Date
+  # Supplies kri0015's premature death categories (gsm.roadmap#617).
+  Mapped_SUBJ:
+    studyid:
+      type: character
+    subjid:
+      type: character
+    drv_premature_death_status:
+      type: character
+    drv_eligibility_status:
+      type: character
+    drv_treatment_related_death:
+      type: character
 steps:
   - name: workr::RunQuery
     output: Temp_Death
@@ -52,7 +64,7 @@ steps:
       strQuery: "SELECT studyid, subjid, death_dt, deathcls FROM df
                 WHERE subjid IS NOT NULL AND death_dt IS NOT NULL"
   - name: gsm.mapping::complete_death
-    output: Mapped_Death
+    output: Temp_DeathComplete
     params:
       dfDeath: Temp_Death
       dfStudyCompletion: Mapped_STUDCOMP
@@ -60,3 +72,18 @@ steps:
       dfRandomization: Mapped_Randomization
       chrDeathResponse: DEATH
       chrPDResponse: Progressive Disease
+  # RunWorkflows() passes Mapped_SUBJ whole, whatever the spec lists; COLUMNS()
+  # still maps a Mapped_SUBJ built without these fields.
+  - name: workr::RunQuery
+    output: Temp_DeathSubj
+    params:
+      df: Mapped_SUBJ
+      strQuery: "SELECT COLUMNS('^(studyid|subjid|drv_premature_death_status|drv_eligibility_status|drv_treatment_related_death)$') FROM df"
+  - name: dplyr::left_join
+    output: Mapped_Death
+    params:
+      x: Temp_DeathComplete
+      'y': Temp_DeathSubj
+      by:
+        - studyid
+        - subjid

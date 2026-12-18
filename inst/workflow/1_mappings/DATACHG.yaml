@@ -2,7 +2,7 @@ meta:
   Type: Mapped
   ID: DATACHG
   Description: Data Changes Data Mapping
-  Priority: 2
+  Priority: 3
 spec:
   Raw_DATACHG:
     studyid:

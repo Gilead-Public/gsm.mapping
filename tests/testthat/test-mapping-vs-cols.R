@@ -22,6 +22,9 @@ make_vs_source <- function() {
       mincreated_dts = as.POSIXct(rep("2020-01-01", 2)),
       stringsAsFactors = FALSE
     ),
+    # SUBJ reads Mapped_IE and Mapped_PD; empty leaves everyone Eligible.
+    Raw_IE = empty_raw_ie(),
+    Raw_PD = empty_raw_pd(),
     # Deliberately shuffled, with a same-date pair (Visit 1 / Visit 3) that only
     # the visit tie-breaker can order.
     # Column names here are the RAW source names (project, foldername,
@@ -52,7 +55,7 @@ make_vs_source <- function() {
 
 run_vs_mapping <- function(lSourceData) {
   wf <- workr::MakeWorkflowList(
-    strNames = c("SUBJ", "VS"),
+    strNames = I(c("IE", "PD", "SUBJ", "VS")),
     strPath = file.path(
       system.file(package = "gsm.mapping"),
       "workflow",

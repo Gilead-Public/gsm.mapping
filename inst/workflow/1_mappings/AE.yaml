@@ -33,6 +33,8 @@ spec:
       type: character
     mincreated_dts:
       type: timestamp
+    drv_sae_late_flag:
+      type: character
 steps:
   - output: Mapped_AE
     name: =
